@@ -4,12 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Invercaro</title>
+  <title>Invercaro — calm, minimalist apps for iPhone</title>
+  <meta name="description" content="Invercaro is an independent app studio by Mikhail Ramaniuk making quiet, minimalist iPhone apps: Mono (expense tracker), Intent (travel planner) and Sileo (mindful pauses).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Invercaro — calm, minimalist apps for iPhone">
+  <meta property="og:description" content="An independent app studio making quiet, minimalist iPhone apps: Mono, Intent and Sileo.">
+  <meta property="og:url" content="https://m4ckl.github.io/invercaro/">
+  <link rel="canonical" href="https://m4ckl.github.io/invercaro/">
   <link rel="icon" type="image/svg+xml" href="style/icons/icon_invercaro_white.svg">
   <link rel="apple-touch-icon" href="style/icons/icon_invercaro_white.svg">
-  <link rel="stylesheet" href="style/main.css?v=70">
+  <link rel="stylesheet" href="style/main.css?v=71">
   <link rel="stylesheet" href="style/mobile.css?v=70">
-  <link rel="stylesheet" href="style/desk.css?v=73">
+  <link rel="stylesheet" href="style/desk.css?v=74">
   <script>
     (function () {
       try {
@@ -83,6 +89,7 @@
               <p class="menu-row">We create products because we needed them ourselves.</p>
               <p class="menu-row">Life doesn't need to be optimized. It's important to feel it.</p>
               <p class="menu-row">Our apps don't rush, demand, or evaluate — they're just there when needed.</p>
+              <a class="menu-row menu-row--link" href="https://m4ckl.github.io/ramaniuk/" target="_blank" rel="noopener">Made by Mikhail Ramaniuk ↗</a>
             </div>
           </div>
 
@@ -150,6 +157,7 @@
   <div class="desk-stage" id="desk-stage" role="button" tabindex="0" aria-label="A desk with an iMac. Click the screen or press Enter to open the site."></div>
   <div class="desk-veil" id="desk-veil" aria-hidden="true"></div>
   <p class="desk-hint" id="desk-hint"><strong>Invercaro</strong> · Click the screen to enter</p>
+  <button class="desk-skip" id="desk-skip" type="button">Skip intro<span aria-hidden="true">→</span></button>
   <span class="desk-label" id="desk-label" aria-hidden="true"></span>
 
   <script src="js/bg.js?v=70"></script>
@@ -159,7 +167,7 @@
   <script src="js/space-window.js?v=71"></script>
   <script type="module">
     const root = document.documentElement;
-    const loadDesk = () => import('./js/workspace.js?v=74');
+    const loadDesk = () => import('./js/workspace.js?v=75');
     if (root.classList.contains('desk-on')) loadDesk().catch(() => root.classList.remove('desk-on'));
 
     /* The logo flies back out of the screen to the desk instead of reloading the page. */

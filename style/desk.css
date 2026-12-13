@@ -30,6 +30,7 @@ html.desk-on .desk-page {
 .desk-film,
 .desk-veil,
 .desk-hint,
+.desk-skip,
 .desk-label {
     display: none;
 }
@@ -204,4 +205,60 @@ html.desk-on .desk-label {
 
 html.desk-on .desk-label.is-shown {
     opacity: 1;
+}
+
+/* ====== SKIP INTRO ====== */
+html.desk-on .desk-skip {
+    position: fixed;
+    left: 50%;
+    bottom: 5vh;
+    z-index: 213;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px 9px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(20, 20, 22, 0.38);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    color: rgba(255, 255, 255, 0.9);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 8px);
+    filter: blur(6px);
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out),
+        filter 700ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+
+html.desk-on .desk-skip.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+    filter: none;
+}
+
+html.desk-on .desk-skip span {
+    transition: transform 500ms var(--ease-out);
+}
+
+html.desk-on .desk-skip:hover {
+    background: rgba(20, 20, 22, 0.58);
+}
+
+html.desk-on .desk-skip:hover span {
+    transform: translateX(3px);
+}
+
+html.desk-on .desk-skip:active {
+    transform: translate(-50%, 0) scale(0.97);
+}
+
+html.desk-on .desk-skip:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 3px;
 }

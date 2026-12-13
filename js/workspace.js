@@ -9,6 +9,7 @@ const page = document.getElementById('desk-page');
 const stage = document.getElementById('desk-stage');
 const veil = document.getElementById('desk-veil');
 const hint = document.getElementById('desk-hint');
+const skip = document.getElementById('desk-skip');
 const label = document.getElementById('desk-label');
 
 /* ---- helpers ---- */
@@ -203,6 +204,7 @@ function enter(app) {
   zoom.app = app || null;
   zoom.from = { k: view.k, x: view.x, y: view.y };
   hint.classList.remove('is-shown');
+  if (skip) skip.classList.remove('is-shown');
   label.classList.remove('is-shown');
   stage.classList.remove('is-hover');
 }
@@ -283,6 +285,9 @@ stage.addEventListener('click', (e) => {
   if (charm) enter(charm.app);
   else if (overComputer(e)) enter(null);
 });
+/* A plain way in for people in a hurry: the same flight into the screen. */
+if (skip) skip.addEventListener('click', () => enter(null));
+
 window.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && (mode === 'idle' || mode === 'intro')) {
     e.preventDefault();
@@ -310,7 +315,7 @@ function frame(now) {
       introT += dt;
       setLit(easeInOut(clamp((introT - 0.55) / 1.5, 0, 1)));
       filmBlack.style.opacity = String(1 - easeOut(clamp((introT - 1.7) / 1.2, 0, 1)));
-      if (introT > 2.3) hint.classList.add('is-shown');
+      if (introT > 2.3) { hint.classList.add('is-shown'); if (skip) skip.classList.add('is-shown'); }
       if (introT >= INTRO) { mode = 'idle'; endIntro(); }
     }
     push = damp(push, hover === 'computer' ? 1 : 0, 4, dt);
@@ -323,7 +328,7 @@ function frame(now) {
     zoomPose(easeInOut(zoom.t));
     if (zoom.t <= 0) {
       mode = 'idle';
-      hint.classList.add('is-shown');
+      { hint.classList.add('is-shown'); if (skip) skip.classList.add('is-shown'); }
     }
   }
 

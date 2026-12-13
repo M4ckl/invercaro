@@ -830,3 +830,12 @@ html.is-leaving .dots-canvas {
         opacity: 1;
     }
 }
+
+/* A link row inside a menubar pop-up (About → the developer's page). */
+.menu-row--link {
+    display: block;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
