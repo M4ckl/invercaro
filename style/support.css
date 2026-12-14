@@ -412,16 +412,10 @@ html.is-embed .su-container {
     max-width: none;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
     background-color: var(--bg-main);
-    transition: background-color var(--dur-slow) var(--ease-out), border-radius 420ms var(--ease-spring);
+    transition: background-color var(--dur-slow) var(--ease-out);
 }
 
-html.su-max .su-container {
-    border-radius: 0;
-    border: none;
-}
 
 html.is-embed .su-window-bar {
     position: relative;
@@ -460,4 +454,9 @@ html.is-embed .su-layout {
     display: block;
     max-width: 820px;
     margin: 0 auto;
+}
+
+/* Inside the home page the menu bar is the page's header (Close, Support, App Store): no bar of its own. */
+html.is-embed .su-window-bar {
+    display: none;
 }

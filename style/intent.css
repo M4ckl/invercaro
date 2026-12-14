@@ -1,0 +1,953 @@
+/* Intent presentation page (intent.html): a video hero, then a pinned feature tour where an iPhone plays recordings of
+   the app, chapter by chapter; then a short presentation and Support. js/intent-page.js drives the scroll effects. */
+
+:root {
+    --ix-bar-h: 56px;
+    --ix-view-h: calc(100vh - var(--ix-bar-h));
+    --ix-accent: #166CFE;
+    --ix-accent-soft: rgba(22, 108, 254, 0.12);
+    --ix-page: #FFFFFF;
+    --ix-muted: #6E6E73;
+    --ix-line: rgba(0, 0, 0, 0.08);
+    --ix-chip: rgba(0, 0, 0, 0.05);
+    --t: 0; /* 0 on the hero, 1 once the tour is in (set by the script) */
+}
+
+html[data-theme="dark"] {
+    --ix-accent: #1C9EFF;
+    --ix-accent-soft: rgba(28, 158, 255, 0.16);
+    --ix-page: #0B0B0D;
+    --ix-muted: #8E8E93;
+    --ix-line: rgba(255, 255, 255, 0.09);
+    --ix-chip: rgba(255, 255, 255, 0.07);
+}
+
+@supports (height: 100svh) {
+    :root { --ix-view-h: calc(100svh - var(--ix-bar-h)); }
+}
+
+/* Inside the home page the menu bar is the page's header (Close, Support, App Store): no bar of its own. */
+html.is-embed { --ix-bar-h: 0px; }
+html.is-embed .ix-bar { display: none; }
+
+html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: var(--ix-bar-h);
+    background: var(--ix-page);
+}
+
+body.ix-page {
+    background: var(--ix-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+main {
+    position: relative;
+    z-index: 1;
+}
+
+/* ====== BACKGROUND VIDEO ====== */
+.ix-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #000000;
+    opacity: calc(1 - var(--t) * 0.9);
+}
+
+.ix-bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(calc(1.02 + var(--t) * 0.08));
+}
+
+.ix-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.2) 45%, rgba(0, 0, 0, 0.45));
+}
+
+/* Once the video is faint, the page colour shows through around it. */
+html[data-theme="light"] .ix-bg { background: #FFFFFF; }
+
+/* ====== TOP BAR (only when opened on its own) ====== */
+.ix-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--ix-bar-h);
+    padding: 0 16px;
+}
+
+/* ====== APP STORE BUTTON ====== */
+.store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px 10px 18px;
+    border-radius: 999px;
+    color: #FFFFFF;
+    background: #000000;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.16);
+    transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out), opacity var(--dur-hover) var(--ease-out);
+}
+
+html[data-theme="dark"] .store-btn {
+    color: #000000;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.store-btn:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.24); }
+.store-btn:active { transform: scale(0.96); }
+
+.store-btn-logo {
+    width: 20px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.store-btn-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+.store-btn-text small {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    opacity: 0.85;
+}
+
+.ix-stage-store {
+    position: relative;
+    z-index: 2;
+    opacity: clamp(0, calc((var(--t) - 0.55) * 2.6), 1);
+    transform: scale(calc(1 + (1 - var(--t)) * 0.35));
+    filter: blur(calc((1 - var(--t)) * 10px));
+}
+
+/* ====== TOUR ====== */
+.ix-tour {
+    position: relative;
+}
+
+.ix-pin {
+    position: sticky;
+    top: var(--ix-bar-h);
+    height: var(--ix-view-h);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 96px);
+    padding: 0 clamp(24px, 5vw, 96px);
+    overflow: hidden;
+}
+
+.ix-stops {
+    margin-top: calc(-1 * var(--ix-view-h));
+}
+
+.ix-stop {
+    height: var(--ix-view-h);
+    scroll-snap-align: start;
+}
+
+/* ---- hero (stage 0), like the old Space hero: big words top left, the lead bottom right ---- */
+.ix-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(28px, 4vw, 60px) clamp(24px, 4vw, 64px) clamp(40px, 6vw, 88px);
+    color: #FFFFFF;
+    opacity: calc(1 - var(--t) * 1.8);
+    transform: translateY(calc(var(--t) * -40px));
+    filter: blur(calc(var(--t) * 8px));
+    pointer-events: none;
+}
+
+.ix-display {
+    font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+    font-size: min(13.5vw, 220px);
+    font-weight: 400;
+    line-height: 0.86;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+}
+
+.ix-hero-lead {
+    max-width: 24em;
+    margin: auto 0 0 auto;
+    font-size: clamp(18px, 1.8vw, 24px);
+    line-height: 1.4;
+    text-align: right;
+    text-wrap: balance;
+}
+
+/* ---- copy (right aligned, next to the phone) ---- */
+.ix-copy {
+    max-width: 460px;
+    justify-self: end;
+    text-align: right;
+    opacity: clamp(0, calc(var(--t) * 2 - 1), 1);
+}
+
+.ix-title {
+    font-size: clamp(38px, 4.2vw, 68px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: var(--text-strong);
+}
+
+.ix-lead {
+    margin-top: 20px;
+    font-size: clamp(17px, 1.35vw, 21px);
+    line-height: 1.45;
+    color: var(--ix-muted);
+    text-wrap: pretty;
+}
+
+.ix-title,
+.ix-lead {
+    transition: opacity 380ms var(--ease-out), filter 380ms var(--ease-out), transform 480ms var(--ease-out);
+}
+
+.ix-lead { transition-delay: 60ms; }
+
+.ix-copy.is-swapping .ix-title,
+.ix-copy.is-swapping .ix-lead {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+}
+
+/* ---- the phone: rises from below the screen into the middle ---- */
+.ix-stage {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 3vh, 32px);
+}
+
+/* The phone rises from below the screen; the App Store button dissolves in, in place, as if from in front. */
+.ix-device {
+    transform: translateY(calc((1 - var(--t)) * 105vh));
+}
+
+.ix-device {
+    --s: 0.6;
+    position: relative;
+    width: calc(326px * var(--s));
+    height: calc(690px * var(--s));
+    flex-shrink: 0;
+}
+
+.ix-phone {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 326px;
+    height: 690px;
+    padding: 10px;
+    border-radius: 54px;
+    background: #0B0B0C;
+    box-shadow:
+        0 0 0 2px #6B6B70,
+        0 0 0 3.5px #2A2A2C,
+        0 40px 80px -20px rgba(0, 0, 0, 0.35);
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+}
+
+html[data-theme="dark"] .ix-phone {
+    box-shadow:
+        0 0 0 2px #8A8A90,
+        0 0 0 3.5px #3A3A3C,
+        0 40px 90px -20px rgba(0, 0, 0, 0.8),
+        0 0 120px -30px rgba(28, 158, 255, 0.25);
+}
+
+.ix-screen {
+    position: absolute;
+    inset: 10px;
+    overflow: hidden;
+    border-radius: 44px;
+    background: #F2F2F7;
+}
+
+.ix-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 420ms var(--ease-out);
+}
+
+.ix-video.is-on { opacity: 1; }
+
+.ix-island {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 20px;
+    width: 96px;
+    height: 28px;
+    margin-left: -48px;
+    border-radius: 16px;
+    background: #000000;
+}
+
+/* ---- rail ---- */
+.ix-rail {
+    justify-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    opacity: clamp(0, calc(var(--t) * 2 - 1), 1);
+}
+
+.ix-rail-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.ix-rail-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 10px 6px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ix-muted);
+    cursor: pointer;
+    transition: color 250ms var(--ease-out);
+}
+
+.ix-rail-btn:hover { color: var(--text-primary); }
+
+.ix-rail-bar {
+    position: relative;
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--ix-line);
+    overflow: hidden;
+    transition: height 350ms var(--ease-spring);
+}
+
+.ix-rail-bar i {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--text-strong);
+    transform-origin: top;
+    transform: scaleY(var(--p, 0));
+}
+
+.ix-rail-btn[aria-current="true"] { color: var(--text-strong); font-weight: 600; }
+.ix-rail-btn[aria-current="true"] .ix-rail-bar { height: 32px; }
+.ix-rail-btn.is-done .ix-rail-bar i { transform: scaleY(1); opacity: 0.35; }
+
+.ix-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: -6px;
+    padding: 9px 16px 9px 12px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-inverse);
+    background: var(--text-strong);
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-hover);
+}
+
+.ix-play:hover { opacity: 0.88; }
+.ix-play:active { transform: scale(0.95); }
+.ix-play svg { width: 16px; height: 16px; }
+.ix-play .ix-pause-ic { display: none; }
+.ix-play[aria-pressed="true"] .ix-pause-ic { display: block; }
+.ix-play[aria-pressed="true"] .ix-play-ic { display: none; }
+
+.ix-block { background: transparent; }
+
+/* ====== PRESENTATION ====== */
+.ix-block {
+    position: relative;
+    z-index: 3;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(72px, 10vw, 140px) clamp(24px, 5vw, 64px) 0;
+}
+
+.ix-about {
+    padding-top: clamp(96px, 12vw, 180px);
+}
+
+.ix-kicker {
+    margin-bottom: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ix-accent);
+}
+
+.ix-statement {
+    max-width: 960px;
+    font-size: clamp(32px, 4.2vw, 60px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text-strong);
+}
+
+.ix-statement span { color: var(--ix-muted); }
+
+/* ---- How it works: a flight route through the four steps ---- */
+.ix-route {
+    position: relative;
+    padding-top: 12px;
+}
+
+/* Steps 1 and 3 sit lower, 2 and 4 higher: the route waves through them. */
+/* Two lanes: 2 and 4 high (their words above the stop), 1 and 3 low (words below). The route waves between them. */
+.ix-steps {
+    grid-template-rows: auto 46px 70px 46px auto;
+    row-gap: 0;
+}
+
+.ix-steps li {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+}
+
+.ix-steps li:nth-child(odd) .ix-step-n { grid-row: 4; }
+.ix-steps li:nth-child(odd) .ix-step-text { grid-row: 5; padding-top: 18px; }
+.ix-steps li:nth-child(even) .ix-step-n { grid-row: 2; }
+.ix-steps li:nth-child(even) .ix-step-text { grid-row: 1; align-self: end; padding-bottom: 18px; }
+
+.ix-step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ix-route-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.ix-route-line,
+.ix-route-done {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.ix-route-line {
+    stroke: color-mix(in srgb, var(--text-strong) 28%, transparent);
+    stroke-dasharray: 2 9;
+}
+
+.ix-route-done {
+    stroke: var(--ix-accent);
+    stroke-dasharray: 0 99999;
+}
+
+.ix-plane {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    color: var(--text-strong);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.ix-plane svg { width: 100%; height: 100%; }
+
+.ix-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 28px;
+}
+
+.ix-steps li {
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: var(--ix-muted);
+}
+
+.ix-steps strong {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.ix-steps .ix-step-n {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-strong);
+    transition: color 300ms var(--ease-out), background-color 300ms var(--ease-out), transform 400ms var(--ease-spring);
+}
+
+.ix-steps li.is-reached .ix-step-n {
+    color: #FFFFFF;
+    background-color: var(--ix-accent);
+    transform: scale(1.06);
+}
+
+.ix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.ix-tile {
+    padding: 28px;
+    border-radius: 28px;
+    transition: transform 400ms var(--ease-spring);
+}
+
+.ix-tile-ic {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 22px;
+    border-radius: 13px;
+    color: var(--ix-accent);
+    background: var(--ix-accent-soft);
+}
+
+.ix-tile-ic svg { width: 22px; height: 22px; }
+
+.ix-tile h3 {
+    margin-bottom: 8px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-strong);
+}
+
+.ix-tile p {
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: var(--ix-muted);
+}
+
+.ix-faq-list {
+    max-width: 820px;
+    border-top: 1px solid var(--ix-line);
+}
+
+.ix-faq details {
+    border-bottom: 1px solid var(--ix-line);
+}
+
+.ix-faq summary {
+    position: relative;
+    padding: 22px 48px 22px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-strong);
+    list-style: none;
+    cursor: pointer;
+}
+
+.ix-faq summary::-webkit-details-marker { display: none; }
+
+.ix-faq summary::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -7px;
+    border-right: 2px solid var(--ix-muted);
+    border-bottom: 2px solid var(--ix-muted);
+    transform: rotate(45deg);
+    transition: transform 300ms var(--ease-out);
+}
+
+.ix-faq details[open] summary::after { transform: rotate(225deg); margin-top: -2px; }
+
+.ix-faq details p {
+    max-width: 720px;
+    padding: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ix-muted);
+}
+
+.ix-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: clamp(80px, 10vw, 140px);
+    text-align: center;
+}
+
+.ix-end-icon {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 28px;
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(22, 108, 254, 0.25);
+}
+
+.ix-end-title {
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--text-strong);
+}
+
+.ix-end-lead {
+    margin: 14px 0 34px;
+    font-size: 20px;
+    color: var(--ix-muted);
+}
+
+.ix-end-meta {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--ix-muted);
+}
+
+.ix-end-links {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--ix-muted);
+}
+
+.ix-end-links a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+/* reveal */
+html.ix-reveal .rv {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+    transition: opacity 700ms var(--ease-out), transform 800ms var(--ease-out), filter 700ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+html.ix-reveal .rv.is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+
+/* ====== NARROW ====== */
+@media (max-width: 1100px) {
+    .ix-pin {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 1fr auto;
+        column-gap: 32px;
+    }
+
+    .ix-copy { align-self: center; }
+    .ix-stage { grid-row: 1 / span 2; grid-column: 2; }
+
+    .ix-rail {
+        grid-row: 2;
+        grid-column: 1;
+        justify-self: end;
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 36px;
+    }
+
+    .ix-rail-list { flex-direction: row; gap: 4px; }
+    .ix-rail-btn { padding: 8px 2px; }
+    .ix-rail-btn .ix-rail-name { display: none; }
+    .ix-rail-bar, .ix-rail-btn[aria-current="true"] .ix-rail-bar { width: 18px; height: 4px; }
+    .ix-rail-btn[aria-current="true"] .ix-rail-bar { width: 34px; }
+    .ix-rail-bar i { transform-origin: left; transform: scaleX(var(--p, 0)); }
+    .ix-rail-btn.is-done .ix-rail-bar i { transform: scaleX(1); }
+    .ix-play { margin-left: 8px; }
+}
+
+@media (max-width: 760px) {
+    :root { --ix-bar-h: 52px; }
+
+    .ix-bar { padding: 0 10px; }
+
+    .ix-pin {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 16px 18px 14px;
+    }
+
+    .ix-display { font-size: 21vw; }
+    .ix-copy { max-width: none; align-self: stretch; text-align: center; }
+    .ix-title { font-size: 30px; }
+    .ix-title br { display: none; }
+    .ix-lead { margin-top: 8px; font-size: 15px; }
+
+    .ix-stage {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        height: auto;
+        gap: 12px;
+    }
+
+    .ix-rail { align-self: center; justify-self: auto; margin: 0; }
+    .ix-play .ix-play-label { display: none; }
+    .ix-play { padding: 9px; margin-left: 4px; }
+
+    .ix-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+    .ix-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-snap-type: none; }
+}
+
+/* ====== SUPPORT (opened from the menu bar's Support) ====== */
+.ix-support-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 820px;
+    margin-top: 34px;
+}
+
+.ix-support-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 24px;
+    border-radius: 24px;
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-hover);
+}
+.ix-support-card:active { transform: scale(0.98); }
+.ix-support-card .ix-tile-ic { margin: 0; flex-shrink: 0; }
+.ix-support-card strong { display: block; font-size: 17px; font-weight: 600; }
+.ix-support-card span span { font-size: 14.5px; color: var(--ix-muted); }
+
+.ix-support .ix-faq-list { margin-top: 48px; }
+
+@media (max-width: 760px) {
+    .ix-support-cards { grid-template-columns: 1fr; }
+}
+
+.ix-support-lead {
+    margin-top: 16px;
+    font-size: clamp(17px, 1.4vw, 21px);
+    line-height: 1.45;
+    color: var(--ix-muted);
+}
+
+/* ====== GLASS ====== */
+.ix-tile,
+.ix-support-card,
+.ix-policy,
+.ix-steps .ix-step-n,
+.store-btn--glass {
+    background-color: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.04),
+        0 12px 32px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="dark"] .ix-tile,
+html[data-theme="dark"] .ix-support-card,
+html[data-theme="dark"] .ix-policy,
+html[data-theme="dark"] .ix-steps .ix-step-n,
+html[data-theme="dark"] .store-btn--glass {
+    background-color: rgba(255, 255, 255, 0.07);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.ix-support-card:hover,
+html[data-theme="dark"] .ix-support-card:hover { background-color: var(--ix-accent-soft); }
+
+.ix-steps li.is-reached .ix-step-n,
+html[data-theme="dark"] .ix-steps li.is-reached .ix-step-n { background-color: var(--ix-accent); }
+
+html .store-btn--glass { color: #1D1D1F; }
+html[data-theme="dark"] .store-btn--glass { color: #FFFFFF; }
+html .store-btn--glass:hover { background-color: rgba(255, 255, 255, 0.78); }
+html[data-theme="dark"] .store-btn--glass:hover { background-color: rgba(255, 255, 255, 0.13); }
+
+/* ====== PRIVACY POLICY ====== */
+.ix-policy {
+    max-width: 820px;
+    margin-top: 34px;
+    padding: clamp(24px, 4vw, 44px);
+    border-radius: 28px;
+}
+
+.ix-policy-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 36px;
+    padding-bottom: 24px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--ix-line);
+}
+
+.ix-policy-meta dt {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ix-muted);
+}
+
+.ix-policy-meta dd {
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-strong);
+}
+
+.ix-policy-body section { padding-top: 24px; }
+
+.ix-policy-body h3 {
+    margin-bottom: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.ix-policy-body p,
+.ix-policy-body li {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--ix-muted);
+}
+
+.ix-policy-body p + p { margin-top: 10px; }
+
+.ix-policy-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    padding-left: 20px;
+}
+
+.ix-policy-body strong { color: var(--text-strong); font-weight: 600; }
+.ix-policy-body a { color: var(--ix-accent); }
+
+/* ====== ROUTE, NARROW: down the left side ====== */
+@media (max-width: 760px) {
+    .ix-route { padding-top: 0; }
+
+    .ix-steps {
+        grid-template-columns: 1fr;
+        row-gap: 34px;
+    }
+
+    .ix-steps { grid-template-rows: none; }
+
+    .ix-steps li,
+    .ix-steps li:nth-child(n) {
+        grid-row: auto;
+        grid-template-rows: none;
+        grid-template-columns: 46px 1fr;
+        column-gap: 18px;
+    }
+
+    .ix-steps li:nth-child(n) .ix-step-n { grid-row: 1; grid-column: 1; }
+    .ix-steps li:nth-child(n) .ix-step-text { grid-row: 1; grid-column: 2; padding: 10px 0 0; align-self: start; }
+}
+
+/* ====== HOVER: glass things, the App Store button and the phone grow a little ====== */
+html .ix-tile,
+html .ix-support-card,
+html .ix-policy,
+html .store-btn,
+html .ix-steps .ix-step-n,
+html.ix-reveal .ix-tile.rv,
+html.ix-reveal .ix-support-card.rv,
+html.ix-reveal .ix-policy.rv,
+html.ix-reveal .store-btn.rv {
+    transition: opacity 700ms var(--ease-out), transform 800ms var(--ease-out), filter 700ms var(--ease-out),
+        scale 450ms var(--ease-spring), background-color 250ms var(--ease-out), color 300ms var(--ease-out);
+}
+
+.ix-device { transition: scale 500ms var(--ease-spring); }
+
+.ix-tile:hover,
+.ix-support-card:hover { scale: 1.035; }
+.ix-policy:hover { scale: 1.01; }
+.store-btn:hover,
+.ix-steps .ix-step-n:hover { scale: 1.07; }
+.ix-device:hover { scale: 1.03; }
+
+@media (hover: none) {
+    .ix-tile:hover, .ix-support-card:hover, .ix-policy:hover, .store-btn:hover, .ix-device:hover { scale: none; }
+}

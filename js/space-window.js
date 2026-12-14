@@ -1,369 +1,211 @@
-/* Home — app windows. Each app has its own Space window (space.html#app) and Support window (support.html#app), each an iframe in a
-   `.space-host`. Several can be open (the front one is on top) or minimised at once: minimise is a macOS-style genie into that
-   window's own thumbnail at the right end of the dock, and the thumbnail (or the app's dock icon) brings it back the same way.
-   While a window is in front the menu bar switches to that app: its name, then Support (or Overview, from its Support window). */
+/* Home — app pages. An app's dock icon (or its widget on a phone) opens its presentation page full size under the menu
+   bar, inside this window: intent.html, mono.html, sileo.html. Old links (space.html#mono, space.html#privacy …) open
+   the new pages. Support scrolls to the page's own Support section.
+   Each page is an iframe in `.space-hosts`, kept loaded once opened. Only one page is shown at a time: opening another one
+   swaps the page inside the same view. While a page is open the menu bar is its header: Close and Support. */
 (function () {
   const hosts = document.getElementById('space-hosts');
   if (!hosts) return;
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const GENIE_MS = 680;
-  const dockEl = document.getElementById('dock');
-  const windowsEl = document.getElementById('dock-windows');
 
-  const APPS = {
-    mono: { name: 'Mono', status: 'Testing', desc: 'Track spending. Nothing more.' },
-    intent: { name: 'Intent', status: 'Testing', desc: 'Plan the trip. Keep the journey.' },
-    sileo: { name: 'Sileo', status: 'Design', desc: 'Space to pause, breathe and notice the small wins.' },
-  };
-  const PAGES = { space: 'space.html', support: 'support.html' };
+  const APPS = ['mono', 'intent', 'sileo'];
+  const pages = new Map();
+  let current = null;
+    let hideT = 0;
 
-  const wins = new Map();
-  let stack = [];
-  let spare = null;
+  /* intent.html, mono.html#privacy, space.html#sileo, support.html#intent … → which page, and the hash to route to. */
+  const PAGE = (app, hash) => ({ key: app, src: `${app}.html`, app, hash: hash || null });
+  function resolve(href) {
+    const url = new URL(href, window.location.href);
+    const hash = url.hash;
+    const file = url.pathname.split('/').pop();
+    if (file === 'support.html') {
+      const app = APPS.includes(hash.slice(1)) ? hash.slice(1) : (current && current.app) || 'mono';
+      return { key: 'support', src: 'support.html', app, hash: '#' + app };
+    }
+    const named = APPS.find((app) => file === `${app}.html`);
+    if (named) return PAGE(named, hash);
+    /* The old Space page: each app has its own presentation page now. */
+    const OLD = {
+      '#mono': ['mono'], '#privacy': ['mono', '#privacy'], '#mono-support': ['mono', '#support'],
+      '#intent': ['intent'], '#intent-privacy': ['intent', '#privacy'],
+      '#sileo': ['sileo'], '#sileo-support': ['sileo', '#support'],
+    };
+    const [app, h] = OLD[hash] || ['mono'];
+    return PAGE(app, h);
+  }
 
-  /* ---- window objects ---- */
-  function makeHost(kind, hash) {
+  function makePage(key, src) {
     const host = document.createElement('div');
     host.className = 'space-host';
     host.hidden = true;
     const frame = document.createElement('iframe');
     frame.className = 'space-frame';
     frame.tabIndex = -1;
-    frame.src = PAGES[kind] + hash;
+    frame.src = src;
+    frame.title = { intent: 'Intent', mono: 'Mono', sileo: 'Sileo', support: 'Support' }[key] || 'Page';
     host.append(frame);
     hosts.append(host);
-    return { kind, host, frame, ready: false, pending: null, open: false, max: false, thumb: null, genie: null, hideTimer: 0 };
+    return { key, host, frame, ready: false, pending: null, app: null, route: null };
   }
 
-  function getWin(kind, app) {
-    const key = `${kind}:${app}`;
-    let w = wins.get(key);
-    if (w) return w;
-    if (kind === 'space' && spare) {
-      w = spare;
-      spare = null;
-      w.route = '#' + app;
-    } else {
-      w = makeHost(kind, '#' + app);
-    }
-    w.key = key;
-    w.app = app;
-    w.frame.title = `${APPS[app].name} ${kind === 'support' ? 'Support' : ''}`.trim();
-    wins.set(key, w);
-    return w;
+  function getPage(key, src, app) {
+    let p = pages.get(key);
+    if (p) return p;
+    p = makePage(key, key === 'support' ? `${src}#${app}` : src);
+    pages.set(key, p);
+    return p;
   }
 
-  const send = (w, msg) => {
-    if (w.ready && w.frame.contentWindow) w.frame.contentWindow.postMessage({ space: true, ...msg }, '*');
+  const send = (p, msg) => {
+    if (p && p.ready && p.frame.contentWindow) p.frame.contentWindow.postMessage({ space: true, ...msg }, '*');
   };
-  const front = () => stack[stack.length - 1] || null;
 
-  /* ---- stacking, menu bar, dock dots ---- */
+  /* ---- the menu bar as the open page's header ---- */
   const menubar = document.querySelector('.menubar');
   const siteGroup = document.getElementById('menubar-site');
   const appGroup = document.getElementById('menubar-app');
-  let swapT = 0;
+  const supportBtn = document.getElementById('menubar-support');
+  const statusEl = document.getElementById('menubar-status');
+  /* On the right while a page is open: where the app is. Intent has its App Store button in the page itself. */
+  const STATUS = { mono: 'Soon in App Store', sileo: 'In design' };
 
-  function fillMenus(w) {
-    const a = APPS[w.app];
-    document.getElementById('menubar-app-name').textContent = a.name;
-    document.getElementById('menu-app-title').textContent = a.name;
-    document.getElementById('menu-app-status').textContent = a.status;
-    document.getElementById('menu-app-desc').textContent = a.desc;
-    const overview = document.getElementById('menubar-app-overview');
-    const support = document.getElementById('menubar-app-support');
-    overview.href = `space.html#${w.app}`;
-    support.href = `support.html#${w.app}`;
-    // Only the other window of this app is offered: Support from its page, Overview from its Support.
-    overview.hidden = w.kind === 'space';
-    support.hidden = w.kind === 'support';
-  }
-
-  function setAppMenus(w) {
+  function setBar(p) {
     if (!menubar || !appGroup) return;
-    clearTimeout(swapT);
-    if (!w) {
+    if (!p) {
       menubar.classList.remove('is-app');
+      if (statusEl) statusEl.hidden = true;
       appGroup.inert = true;
       siteGroup.inert = false;
       return;
     }
+    document.querySelectorAll('.menu.is-open > .menu-trigger').forEach((t) => t.click());
     siteGroup.inert = true;
     appGroup.inert = false;
-    if (menubar.classList.contains('is-app') && !reduceMotion) {
-      appGroup.classList.add('is-refreshing');
-      swapT = setTimeout(() => {
-        fillMenus(w);
-        appGroup.classList.remove('is-refreshing');
-      }, 180);
-    } else {
-      fillMenus(w);
-      menubar.classList.add('is-app');
+    menubar.classList.add('is-app');
+    supportBtn.classList.toggle('nav-current', p.key === 'support');
+    if (statusEl) {
+      statusEl.textContent = STATUS[p.app] || '';
+      statusEl.hidden = !STATUS[p.app];
+      statusEl.classList.toggle('is-design', p.app === 'sileo');
     }
   }
 
-  function restack() {
-    stack.forEach((w, i) => {
-      w.host.style.zIndex = String((w.max ? 60 : 40) + i);
-      send(w, { type: 'visible', on: i === stack.length - 1 });
-    });
-    root.classList.toggle('space-open', stack.length > 0);
-    setAppMenus(front());
-    // The front app's Support window loads in the background, so the menu bar's Support opens at once.
-    if (front() && front().kind === 'space') getWin('support', front().app);
-    document.querySelectorAll('.dock-app').forEach((b) => {
-      const app = b.dataset.app;
-      b.classList.toggle('is-running', [...wins.values()].some((w) => w.app === app && (w.open || w.thumb)));
-    });
+  if (supportBtn) supportBtn.addEventListener('click', () => {
+    if (!current) return;
+    /* Every app page has its own Support section: the page scrolls there. */
+    if (current.key !== 'support') send(current, { type: 'support' });
+  });
+  const closeBtn = document.getElementById('menubar-close');
+  if (closeBtn) closeBtn.addEventListener('click', () => close());
+
+  function markDock() {
+    document.querySelectorAll('.dock-app').forEach((b) => b.classList.toggle('is-running', !!current && current.app === b.dataset.app));
   }
 
-  /* ---- dock thumbnails ---- */
-  function makeThumb(w) {
-    const appBtn = document.querySelector(`.dock-app[data-app="${w.app}"]`);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'dock-window';
-    btn.setAttribute('aria-label', `Show ${w.frame.title} window`);
-    const shot = w.kind === 'space'
-      ? `<img class="dock-window-shot" src="style/videos/${w.app}/${w.app}_hero_poster.jpg" alt="">`
-      : '<span class="dock-window-shot dock-window-shot--support"><b>?</b></span>';
-    btn.innerHTML = `<span class="dock-window-card"><span class="dock-window-bar"><i></i><i></i><i></i></span>${shot}</span>`;
-    if (appBtn) {
-      const badge = appBtn.querySelector('.dock-icon').cloneNode();
-      badge.className = 'dock-window-badge';
-      badge.alt = '';
-      btn.append(badge);
+  function open(href) {
+    const r = resolve(href);
+    const p = getPage(r.key, r.src, r.app);
+    p.app = r.app;
+    if (!p.ready) { p.pending = r; return; }
+    show(p, r);
+  }
+
+  function show(p, r) {
+    clearTimeout(hideT);
+    const route = r.hash || p.route;
+    p.route = null;
+    if (route) send(p, { type: 'route', hash: route });
+    send(p, { type: 'theme', theme: root.getAttribute('data-theme') || 'light' });
+
+    const prev = current;
+    current = p;
+    if (prev && prev !== p) {
+      send(prev, { type: 'visible', on: false });
+      prev.host.classList.remove('is-open');
+      prev.host.classList.add('is-leaving');
+      setTimeout(() => {
+        if (current !== prev) { prev.host.hidden = true; prev.host.classList.remove('is-leaving'); }
+      }, reduceMotion ? 0 : 420);
     }
-    btn.addEventListener('click', () => show(w, { restore: true }));
-    windowsEl.append(btn);
-    return btn;
+    p.host.hidden = false;
+    p.host.classList.remove('is-leaving', 'is-closing');
+    p.host.style.zIndex = '2';
+    if (prev && prev !== p) prev.host.style.zIndex = '1';
+    void p.host.offsetWidth;
+    p.host.classList.add('is-open');
+    root.classList.add('space-open');
+    send(p, { type: 'visible', on: true });
+    setBar(p);
+    markDock();
+    p.frame.focus();
   }
 
-  /* Where the thumbnail ends up once the dock has grown, so the genie can aim there while the dock animates. */
-  function slotRect(btn) {
-    dockEl.classList.add('is-measuring', 'has-windows');
-    btn.classList.add('is-in');
-    const rect = btn.getBoundingClientRect();
-    btn.classList.remove('is-in');
-    if (!windowsEl.querySelector('.dock-window.is-in')) dockEl.classList.remove('has-windows');
-    void btn.offsetWidth;
-    dockEl.classList.remove('is-measuring');
-    dockEl.classList.add('has-windows');
-    btn.classList.add('is-in');
-    return rect;
-  }
-
-  function dropThumb(w) {
-    if (!w.thumb) return;
-    const old = w.thumb;
-    w.thumb = null;
-    old.classList.remove('is-filled', 'is-in');
-    if (!windowsEl.querySelector('.dock-window.is-in')) dockEl.classList.remove('has-windows');
-    setTimeout(() => old.remove(), 400);
-  }
-
-  /* ---- genie: the window funnels into (or out of) its dock thumbnail ---- */
-  const smooth = (t) => t * t * (3 - 2 * t);
-
-  /* A polygon whose top edge spans topL..topR and bottom edge botL..botR (percent of the frame), with curved sides. */
-  function funnel(topL, topR, botL, botR) {
-    const n = 14;
-    const left = [];
-    const right = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const e = smooth(t);
-      const y = (t * 100).toFixed(2);
-      left.push(`${(topL + (botL - topL) * e).toFixed(2)}% ${y}%`);
-      right.unshift(`${(topR + (botR - topR) * e).toFixed(2)}% ${y}%`);
-    }
-    return `polygon(${left.concat(right).join(', ')})`;
-  }
-
-  function genieFrames(w, target) {
-    const f = w.frame.getBoundingClientRect();
-    const cx = target.left + target.width / 2 - f.left;
-    const cy = target.top + target.height / 2 - f.top;
-    const mid = (cx / f.width) * 100;
-    const half = (target.width / f.width) * 50;
-    const l = mid - half;
-    const r = mid + half;
-    w.frame.style.transformOrigin = `${cx}px ${cy}px`;
-    return [
-      { offset: 0, clipPath: funnel(0, 100, 0, 100), transform: 'scale(1, 1)', opacity: 1 },
-      { offset: 0.42, clipPath: funnel(0, 100, l, r), transform: 'scale(1, 0.9)', opacity: 1 },
-      { offset: 0.78, clipPath: funnel(l * 0.75, 100 - (100 - r) * 0.75, l, r), transform: 'scale(1, 0.32)', opacity: 1 },
-      { offset: 1, clipPath: funnel(l, r, l, r), transform: 'scale(1, 0.02)', opacity: 0 },
-    ];
-  }
-
-  function stopGenie(w) {
-    if (!w.genie) return;
-    w.genie.onfinish = null;
-    w.genie.cancel();
-    w.genie = null;
-    w.frame.style.transformOrigin = '';
-    w.host.classList.remove('is-genie');
-  }
-
-  /* ---- open / focus / close / minimise ---- */
-  function show(w, { restore = false, hash = null } = {}) {
-    clearTimeout(w.hideTimer);
-    if (!w.ready) { w.pending = { restore, hash }; return; }
-    const route = hash || w.route;
-    w.route = null;
-    if (route) send(w, { type: 'route', hash: route });
-    send(w, { type: 'theme', theme: root.getAttribute('data-theme') || 'light' });
-    stack = stack.filter((x) => x !== w).concat(w);
-    if (w.open) { restack(); w.frame.focus(); return; }
-
-    const fromRect = w.thumb && !reduceMotion ? w.thumb.getBoundingClientRect() : null;
-    w.open = true;
-    dropThumb(w);
-    stopGenie(w);
-    w.host.hidden = false;
-    w.host.classList.remove('is-closing', 'is-minimizing');
-    w.host.classList.toggle('is-max', w.max);
-    restack();
-
-    if (restore && fromRect && fromRect.width > 0) {
-      w.host.classList.add('is-genie', 'is-open');
-      w.genie = w.frame.animate(genieFrames(w, fromRect), {
-        duration: GENIE_MS,
-        easing: 'cubic-bezier(0.45, 0, 0.35, 1)',
-        direction: 'reverse',
-      });
-      w.genie.onfinish = () => stopGenie(w);
-    } else {
-      void w.host.offsetWidth;
-      w.host.classList.add('is-open');
-    }
-    w.frame.focus();
-  }
-
-  function hide(w, minimize) {
-    if (!w.open) return;
-    w.open = false;
-    stack = stack.filter((x) => x !== w);
-    if (minimize) w.thumb = makeThumb(w);
-    restack();
-    send(w, { type: 'visible', on: false });
-
-    const canGenie = minimize && !reduceMotion && dockEl.getBoundingClientRect().width > 0;
-    if (canGenie) {
-      stopGenie(w);
-      w.host.classList.add('is-genie');
-      const target = slotRect(w.thumb);
-      const filled = w.thumb;
-      w.genie = w.frame.animate(genieFrames(w, target), {
-        duration: GENIE_MS,
-        easing: 'cubic-bezier(0.45, 0, 0.35, 1)',
-        fill: 'forwards',
-      });
-      w.genie.onfinish = () => {
-        w.host.hidden = true;
-        w.host.classList.remove('is-open');
-        stopGenie(w);
-        filled.classList.add('is-filled');
-      };
-      return;
-    }
-
-    if (minimize && w.thumb) {
-      dockEl.classList.add('has-windows');
-      w.thumb.classList.add('is-in', 'is-filled');
-    }
-    w.host.classList.remove('is-open');
-    w.host.classList.add('is-closing');
-    w.host.classList.toggle('is-minimizing', minimize);
-    w.hideTimer = setTimeout(() => {
-      w.host.hidden = true;
-      w.host.classList.remove('is-closing', 'is-minimizing');
+  function close() {
+    if (!current) return;
+    const p = current;
+    current = null;
+    send(p, { type: 'visible', on: false });
+    root.classList.remove('space-open');
+    setBar(null);
+    markDock();
+    p.host.classList.remove('is-open');
+    p.host.classList.add('is-closing');
+    hideT = setTimeout(() => {
+      p.host.hidden = true;
+      p.host.classList.remove('is-closing');
     }, reduceMotion ? 0 : 520);
   }
 
-  function close(w) {
-    dropThumb(w);
-    if (w.open) hide(w, false);
-    else restack();
-  }
-
-  /* Open (or bring forward, or restore) the window of one kind for one app. */
-  function openWindow(kind, app, hash) {
-    if (!APPS[app]) app = 'mono';
-    const w = getWin(kind, app);
-    show(w, { restore: !!w.thumb, hash: hash || null });
-  }
-
-  /* space.html#mono, #intent, #sileo, #privacy (Mono), #intent-privacy (Intent); support.html#app. */
-  function openHref(href) {
-    const url = new URL(href, window.location.href);
-    const hash = url.hash;
-    if (url.pathname.endsWith('support.html')) {
-      const app = hash.slice(1) || (front() && front().app) || 'mono';
-      openWindow('support', APPS[app] ? app : 'mono');
-      return;
-    }
-    const app = hash === '#privacy' ? 'mono' : hash === '#intent-privacy' ? 'intent' : hash.slice(1);
-    openWindow('space', APPS[app] ? app : 'mono', hash || null);
-  }
-
-  /* ---- messages from the windows ---- */
+  /* ---- messages from the pages ---- */
   window.addEventListener('message', (e) => {
     const msg = e.data;
     if (!msg || !msg.space) return;
-    const w = [...wins.values(), spare].find((x) => x && x.frame.contentWindow === e.source);
-    if (!w) return;
+    const p = [...pages.values()].find((x) => x.frame.contentWindow === e.source);
+    if (!p) return;
     if (msg.type === 'ready') {
-      w.ready = true;
-      if (w.pending) { const p = w.pending; w.pending = null; show(w, p); }
+      p.ready = true;
+      if (p.pending) { const r = p.pending; p.pending = null; show(p, r); }
     }
-    if (msg.type === 'close') close(w);
-    if (msg.type === 'minimize') hide(w, true);
-    if (msg.type === 'zoom') {
-      w.max = msg.on;
-      w.host.classList.toggle('is-max', msg.on);
-      restack();
-    }
+    if (msg.type === 'close' && p === current) close();
     if (msg.type === 'open' && msg.href) {
-      if (msg.href === 'index.html') close(w);
-      else openHref(msg.href);
+      if (msg.href === 'index.html') close();
+      else open(msg.href);
     }
   });
 
-  /* ---- an app's dock icon opens (or restores) its window ---- */
+  /* ---- an app's dock icon (or its Home Screen widget on a phone) opens its page ---- */
   document.addEventListener('click', (e) => {
-    const app = e.target.closest('.dock-app');
-    if (!app) return;
-    const minimized = [...wins.values()].find((w) => w.app === app.dataset.app && w.thumb && w.kind === 'space')
-      || [...wins.values()].find((w) => w.app === app.dataset.app && w.thumb);
-    if (minimized) show(minimized, { restore: true });
-    else openWindow('space', app.dataset.app);
+    const btn = e.target.closest('.dock-app, [data-open-app]');
+    if (!btn) return;
+    open(`${btn.dataset.app || btn.dataset.openApp}.html`);
   });
 
-  /* ---- links to Space or Support open their windows ---- */
+  /* ---- links to an app's page or Support open in the view ---- */
   document.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    const a = e.target.closest('a[href^="space.html"], a[href^="support.html"]');
+    const a = e.target.closest('a[href^="space.html"], a[href^="support.html"], a[href^="intent.html"], a[href^="mono.html"], a[href^="sileo.html"]');
     if (!a) return;
     e.preventDefault();
-    openHref(a.getAttribute('href'));
+    open(a.getAttribute('href'));
   }, true);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && front() && !document.querySelector('.menu-trigger[aria-expanded="true"]')) close(front());
+    if (e.key === 'Escape' && current && !document.querySelector('.menu-trigger[aria-expanded="true"]')) close();
   });
 
-  document.addEventListener('themechange', (e) => wins.forEach((w) => send(w, { type: 'theme', theme: e.detail })));
+  document.addEventListener('themechange', (e) => pages.forEach((p) => send(p, { type: 'theme', theme: e.detail })));
 
-  /* ---- a direct link (support.html#mono, space.html#privacy …) arrives as index.html?open=…: open that window ---- */
+  /* ---- a direct link (intent.html, support.html#mono, space.html#privacy …) arrives as index.html?open=…: open that page ---- */
   const opening = new URLSearchParams(window.location.search).get('open');
-  if (opening && /^(space|support)\.html(#[\w-]+)?$/.test(opening)) {
+  if (opening && /^(space|support|intent|mono|sileo)\.html(#[\w-]+)?$/.test(opening)) {
     history.replaceState(null, '', 'index.html');
-    openHref(opening);
+    open(opening);
   }
 
-  /* ---- warm up one Space window after the home page has loaded ---- */
-  window.addEventListener('load', () => setTimeout(() => { if (!wins.size && !spare) spare = makeHost('space', '#mono'); }, 1200));
+  /* ---- warm up after the home page has loaded: the pages load in the background, so they open at once ---- */
+  window.addEventListener('load', () => setTimeout(() => {
+    ['intent', 'mono'].forEach((app) => { if (!pages.has(app)) pages.set(app, makePage(app, `${app}.html`)); });
+  }, 1200));
 })();

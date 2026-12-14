@@ -13,8 +13,8 @@
   <link rel="canonical" href="https://m4ckl.github.io/invercaro/">
   <link rel="icon" type="image/svg+xml" href="style/icons/icon_invercaro_white.svg">
   <link rel="apple-touch-icon" href="style/icons/icon_invercaro_white.svg">
-  <link rel="stylesheet" href="style/main.css?v=71">
-  <link rel="stylesheet" href="style/mobile.css?v=70">
+  <link rel="stylesheet" href="style/main.css?v=79">
+  <link rel="stylesheet" href="style/mobile.css?v=73">
   <link rel="stylesheet" href="style/desk.css?v=74">
   <script>
     (function () {
@@ -77,9 +77,9 @@
           <div class="menu">
             <button class="menubar-item menu-trigger" id="link-space" type="button" aria-expanded="false" aria-controls="menu-space">Space</button>
             <div class="menu-pop menu-pop--apps" id="menu-space" role="menu" aria-label="Space">
-              <a class="menu-app" href="space.html#mono" role="menuitem">Mono</a>
-              <a class="menu-app" href="space.html#intent" role="menuitem">Intent</a>
-              <a class="menu-app" href="space.html#sileo" role="menuitem">Sileo</a>
+              <a class="menu-app" href="mono.html" role="menuitem">Mono</a>
+              <a class="menu-app" href="intent.html" role="menuitem">Intent</a>
+              <a class="menu-app" href="sileo.html" role="menuitem">Sileo</a>
             </div>
           </div>
 
@@ -102,28 +102,61 @@
           </div>
         </div>
 
+        <!-- While an app's page is open, the menu bar is its header: Close and Support (js/space-window.js). -->
         <div class="menubar-group menubar-group--app" id="menubar-app" inert>
-          <div class="menu">
-            <button class="menubar-item menu-trigger nav-current" id="menubar-app-name" type="button" aria-expanded="false" aria-controls="menu-app">Mono</button>
-            <div class="menu-pop menu-pop--list" id="menu-app" role="dialog" aria-label="About the app">
-              <p class="menu-row menu-row--head"><span id="menu-app-title">Mono</span><span class="menu-status" id="menu-app-status">Testing</span></p>
-              <p class="menu-row" id="menu-app-desc"></p>
-            </div>
-          </div>
-          <a class="menubar-item" id="menubar-app-overview" href="space.html#mono">Overview</a>
-          <a class="menubar-item" id="menubar-app-support" href="support.html#mono">Support</a>
+          <button class="win-close win-close--bar" id="menubar-close" type="button" aria-label="Close the page"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+          <button class="menubar-item" id="menubar-support" type="button">Support</button>
         </div>
       </div>
     </nav>
 
     <div class="menubar-right">
       <time class="menubar-clock" id="menubar-clock"></time>
+      <span class="menubar-status" id="menubar-status" hidden></span>
     </div>
   </header>
 
   <main>
     <section class="projects-canvas">
       <div class="stage">
+
+        <!-- iPhone and iPad: the home page is a Home Screen. Widgets for the studio and each app (tap one to open
+             its page), and the dock below. Hidden on wider screens, where the menu bar and the dock do this. -->
+        <div class="ios-home" aria-label="Invercaro">
+          <section class="ios-w ios-w--hero" style="--k:0">
+            <img class="ios-w-logo" src="style/icons/icon_invercaro.svg" alt="">
+            <p class="ios-w-kicker">Invercaro</p>
+            <h1 class="ios-w-title">Technology that doesn’t rush.</h1>
+            <p class="ios-w-text">An independent app studio crafting quiet, minimalist tools for&nbsp;iOS.</p>
+          </section>
+
+          <button type="button" class="ios-w ios-w--app ios-w--mono" data-open-app="mono" style="--k:1">
+            <span class="ios-w-top"><img src="style/icons/icon_mono.svg" alt=""><small>Soon</small></span>
+            <span class="ios-w-name">Mono</span>
+            <span class="ios-w-line">Track spending. Nothing more.</span>
+          </button>
+          <button type="button" class="ios-w ios-w--app ios-w--intent" data-open-app="intent" style="--k:2">
+            <span class="ios-w-top"><img src="style/icons/icon_intent.svg" alt=""><small>App Store</small></span>
+            <span class="ios-w-name">Intent</span>
+            <span class="ios-w-line">Plan the trip. Keep the journey.</span>
+          </button>
+          <button type="button" class="ios-w ios-w--app ios-w--sileo" data-open-app="sileo" style="--k:3">
+            <span class="ios-w-top"><img src="style/icons/icon_sileo.svg" alt=""><small>In design</small></span>
+            <span class="ios-w-name">Sileo</span>
+            <span class="ios-w-line">Take a moment.</span>
+          </button>
+          <section class="ios-w ios-w--note" style="--k:4">
+            <p class="ios-w-kicker">What’s next</p>
+            <p class="ios-w-text">Simple tools for attention, clarity and space. We build only when something is truly missing.</p>
+          </section>
+
+          <section class="ios-w ios-w--about" style="--k:5">
+            <p class="ios-w-kicker">About</p>
+            <p class="ios-w-text">We create products because we needed them ourselves. Our apps don’t rush, demand, or evaluate. They’re just there when needed.</p>
+            <a class="ios-w-link" href="https://m4ckl.github.io/ramaniuk/" target="_blank" rel="noopener">Made by Mikhail Ramaniuk ↗</a>
+          </section>
+
+        </div>
 
         <!-- Dock: each app opens its window -->
         <div class="dock" id="dock">
@@ -142,9 +175,6 @@
               <span class="dock-dot"></span>
             </button>
           </div>
-          <!-- Minimised windows, like the right end of the macOS dock (filled by space-window.js) -->
-          <span class="dock-sep" aria-hidden="true"></span>
-          <div class="dock-windows" id="dock-windows"></div>
         </div>
 
       </div>
@@ -163,8 +193,8 @@
   <script src="js/bg.js?v=70"></script>
   <script src="js/site.js?v=71"></script>
   <script src="js/dock.js?v=70"></script>
-  <script src="js/app.js?v=71"></script>
-  <script src="js/space-window.js?v=71"></script>
+  <script src="js/app.js?v=72"></script>
+  <script src="js/space-window.js?v=79"></script>
   <script type="module">
     const root = document.documentElement;
     const loadDesk = () => import('./js/workspace.js?v=75');

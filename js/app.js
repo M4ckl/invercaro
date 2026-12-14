@@ -3,8 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const root = document.documentElement;
 
     /* ---------------- Current page ---------------- */
-    const path = window.location.pathname;
-    const current = path.includes('space.html') ? 'link-space' : 'link-invercaro';
+    const current = 'link-invercaro';
     const currentLink = document.getElementById(current);
     if (currentLink) {
         currentLink.classList.add('nav-current');

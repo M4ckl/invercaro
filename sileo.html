@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="pg-sileo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Sileo — Take a moment</title>
+    <meta name="description" content="Sileo is a quiet place to pause, breathe and notice the small wins. An iPhone app in design by Invercaro.">
+
+    <link rel="icon" type="image/svg+xml" href="style/icons/icon_sileo.svg">
+    <link rel="apple-touch-icon" href="style/icons/icon_sileo.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+    <link rel="stylesheet" href="style/main.css?v=79">
+    <link rel="stylesheet" href="style/present.css?v=2">
+    <script>
+        (function () {
+            /* Opened directly: show it on the home page, full size. Inside the home page it is an iframe. `?page` keeps the plain page. */
+            if (window.self === window.top && !/[?&]page\b/.test(location.search)) {
+                location.replace('index.html?open=' + encodeURIComponent('sileo.html' + location.hash));
+                return;
+            }
+            try {
+                var h = new Date().getHours();
+                document.documentElement.setAttribute('data-theme', h >= 6 && h < 18 ? 'light' : 'dark');
+            } catch (e) {}
+            if (window.self !== window.top) document.documentElement.classList.add('is-embed');
+            document.documentElement.classList.add('is-loaded');
+        })();
+    </script>
+</head>
+
+<body class="pg">
+    <!-- The hero's video. While you scroll into the story it fades back to 0.1 and stays behind the page. -->
+    <div class="pg-bg" aria-hidden="true">
+        <video id="pg-bg-video" src="style/videos/sileo/sileo_hero.mp4" poster="style/videos/sileo/sileo_hero_poster.jpg" muted loop playsinline autoplay preload="auto"></video>
+    </div>
+
+    <header class="pg-bar">
+        <button type="button" class="win-close" data-close aria-label="Close the page">Close</button>
+    </header>
+
+    <main>
+        <!-- ===== Hero + story: one pinned view, one sentence at a time over a slowly breathing light
+             (js/sileo-page.js). The dots on the right name the moment you're in. ===== -->
+        <section class="si-story" id="si-story" aria-label="Sileo">
+            <div class="si-pin">
+                <div class="si-glow" aria-hidden="true"></div>
+                <div class="pg-hero">
+                    <h1 class="pg-display">Take<br>a moment.</h1>
+                    <div class="pg-hero-foot">
+                        <p class="pg-status">In design</p>
+                        <p class="pg-hero-lead">A quiet place to pause, breathe and notice the small wins. Sileo is still on the drawing board.</p>
+                    </div>
+                    <span class="pg-scroll-cue" aria-hidden="true"></span>
+                </div>
+                <div class="si-scene" data-label="Pause"><h2 class="si-line">A pause, by design.</h2><p class="si-sub">Set a few quiet minutes, start the timer and do nothing at all.</p></div>
+                <div class="si-scene" data-label="Moments"><h2 class="si-line">Moments that matter.</h2><p class="si-sub">A timer for a pause of your own length.</p></div>
+                <div class="si-scene" data-label="Ways"><h2 class="si-line">More ways to pause.</h2><p class="si-sub">Breathe, sit still, or simply do nothing.</p></div>
+                <div class="si-scene" data-label="Wins"><h2 class="si-line">Small wins.</h2><p class="si-sub">Every pause today, counted quietly, so the small wins add up.</p></div>
+                <nav class="si-nav" id="si-nav" aria-label="Moments"></nav>
+            </div>
+            <div class="si-stops" id="si-stops" aria-hidden="true"></div>
+        </section>
+
+        <!-- ===== The design: the two screens ===== -->
+        <section class="pg-block si-design" aria-labelledby="si-design-h">
+            <h2 class="pg-h2 rv" id="si-design-h">Two screens.<br>Nothing else.</h2>
+            <p class="pg-lead rv">Choose the minutes and start. During the pause the screen goes dark and asks for one thing: do nothing.</p>
+            <div class="si-phones" id="si-phones">
+                <figure class="si-phone rv">
+                    <div class="dv">
+                        <span class="dv-btn dv-btn--action"></span><span class="dv-btn dv-btn--up"></span><span class="dv-btn dv-btn--down"></span><span class="dv-btn dv-btn--power"></span>
+                        <div class="dv-body">
+                            <div class="dv-screen">
+                                <img src="style/images/sileo/sileo_screen_light.jpg" width="831" height="1800" alt="Sileo timer, ready to start" loading="lazy" decoding="async">
+                                <span class="dv-island"></span>
+                                <span class="dv-glare"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>Ready<span>Twenty minutes, one tap.</span></figcaption>
+                </figure>
+                <figure class="si-phone rv">
+                    <div class="dv">
+                        <span class="dv-btn dv-btn--action"></span><span class="dv-btn dv-btn--up"></span><span class="dv-btn dv-btn--down"></span><span class="dv-btn dv-btn--power"></span>
+                        <div class="dv-body">
+                            <div class="dv-screen">
+                                <img src="style/images/sileo/sileo_screen_dark.jpg" width="831" height="1800" alt="Sileo during a pause: do nothing" loading="lazy" decoding="async">
+                                <span class="dv-island"></span>
+                                <span class="dv-glare"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>During the pause<span>Do nothing. That’s it.</span></figcaption>
+                </figure>
+            </div>
+            <ul class="si-list">
+                <li class="rv"><strong>Moments that matter</strong>A timer for a pause of your own length.</li>
+                <li class="rv"><strong>More ways to pause</strong>Breathe, sit still, or simply do nothing.</li>
+                <li class="rv"><strong>Small wins</strong>Every pause today, counted quietly.</li>
+            </ul>
+        </section>
+
+        <!-- ===== Try it: press and hold the light ===== -->
+        <section class="pg-block si-try" aria-labelledby="si-try-h">
+            <h2 class="pg-h2 rv" id="si-try-h">Try one now.</h2>
+            <p class="pg-lead rv">Press and hold. Breathe in as the sphere opens, out as it settles.</p>
+            <button type="button" class="si-orb rv" id="si-orb" aria-describedby="si-orb-label">
+                <canvas class="si-orb-canvas" aria-hidden="true"></canvas>
+                <span class="si-orb-label" id="si-orb-label" aria-live="polite">Press and hold</span>
+                <span class="si-orb-time" aria-hidden="true"></span>
+            </button>
+            <p class="si-wins rv" id="si-wins"><span>Small wins today</span> <b>No pauses yet</b></p>
+        </section>
+
+        <!-- ===== Support (the menu bar's Support scrolls here) ===== -->
+        <section class="pg-block" id="support" aria-labelledby="si-support-h">
+            <h2 class="pg-h2 rv" id="si-support-h">Questions or ideas?</h2>
+            <p class="pg-lead rv">Sileo is still being designed, so help articles will appear here when it launches. In the meantime, we’d love to hear from you. We usually reply within 2–3 business days.</p>
+            <a class="pg-mail rv" href="mailto:misharomaniuk15@icloud.com?subject=Sileo">misharomaniuk15@icloud.com<span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="pg-block pg-end">
+            <img class="pg-end-icon rv" src="style/icons/icon_sileo.svg" alt="" width="104" height="104">
+            <h2 class="pg-end-title rv">Sileo.</h2>
+            <p class="pg-status rv">In design</p>
+            <p class="pg-end-links rv"><a href="#support">Support</a></p>
+        </section>
+    </main>
+
+    <script src="js/present.js?v=1"></script>
+    <script src="js/sileo-page.js?v=2"></script>
+</body>
+
+</html>

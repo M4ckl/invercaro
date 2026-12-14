@@ -1,4 +1,4 @@
-/* Support page — app picker and FAQ accordion; embedded in the home page it is one app's Support window (traffic lights, hash-routed). */
+/* Support page — app picker and FAQ accordion; embedded in the home page it is one app's Support page (a Close button, hash-routed). */
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.documentElement;
     const embedded = root.classList.contains('is-embed');
@@ -40,29 +40,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!embedded) return;
 
-    /* ---- window controls (embedded in the home page) ---- */
-    function setMax(on) {
-        root.classList.toggle('su-max', on);
-        const zoom = document.querySelector('[data-win="zoom"]');
-        if (zoom) zoom.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
-        tell({ type: 'zoom', on });
-    }
-
-    document.querySelectorAll('[data-win]').forEach((btn) => btn.addEventListener('click', () => {
-        const action = btn.dataset.win;
-        if (action === 'zoom') setMax(!root.classList.contains('su-max'));
-        else tell({ type: action });
-    }));
+    /* ---- Close (embedded in the home page, full size) ---- */
+    document.querySelectorAll('[data-win="close"]').forEach((btn) => btn.addEventListener('click', () => tell({ type: 'close' })));
 
     document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        if (root.classList.contains('su-max')) setMax(false);
-        else tell({ type: 'close' });
+        if (e.key === 'Escape') tell({ type: 'close' });
     });
 
     /* Links to Space (e.g. a privacy policy) open in the home page's Space window, not inside this one. */
     document.addEventListener('click', (e) => {
-        const a = e.target.closest('a[href^="space.html"], a[href^="support.html"], a[href="index.html"]');
+        const a = e.target.closest('a[href^="space.html"], a[href^="support.html"], a[href^="intent.html"], a[href^="mono.html"], a[href^="sileo.html"], a[href="index.html"]');
         if (!a) return;
         e.preventDefault();
         tell({ type: 'open', href: a.getAttribute('href') });
@@ -75,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.location.hash === msg.hash) fromHash();
             else window.location.hash = msg.hash;
         }
-        if (msg.type === 'visible' && !msg.on && root.classList.contains('su-max')) setMax(false);
         if (msg.type === 'theme' && msg.theme !== root.getAttribute('data-theme')) {
             root.setAttribute('data-theme', msg.theme);
             document.dispatchEvent(new CustomEvent('themechange', { detail: msg.theme }));

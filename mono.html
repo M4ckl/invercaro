@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="pg-mono">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mono — Expense Tracker for iPhone</title>
+    <meta name="description" content="Mono is a calm expense tracker for iPhone. Type the amount, swipe, and get on with your day. No account, no ads, no tracking. Soon on the App Store.">
+
+    <link rel="icon" type="image/svg+xml" href="style/icons/icon_mono.svg">
+    <link rel="apple-touch-icon" href="style/icons/icon_mono.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+    <link rel="stylesheet" href="style/main.css?v=79">
+    <link rel="stylesheet" href="style/present.css?v=2">
+    <script>
+        (function () {
+            /* Opened directly: show it on the home page, full size. Inside the home page it is an iframe. `?page` keeps the plain page. */
+            if (window.self === window.top && !/[?&]page\b/.test(location.search)) {
+                location.replace('index.html?open=' + encodeURIComponent('mono.html' + location.hash));
+                return;
+            }
+            try {
+                var h = new Date().getHours();
+                document.documentElement.setAttribute('data-theme', h >= 6 && h < 18 ? 'light' : 'dark');
+            } catch (e) {}
+            if (window.self !== window.top) document.documentElement.classList.add('is-embed');
+            document.documentElement.classList.add('is-loaded');
+        })();
+    </script>
+</head>
+
+<body class="pg">
+    <!-- The hero's video. While you scroll into the tour it fades back to 0.1 and stays behind the page. -->
+    <div class="pg-bg" aria-hidden="true">
+        <video id="pg-bg-video" src="style/videos/mono/mono_hero.mp4" poster="style/videos/mono/mono_hero_poster.jpg" muted loop playsinline autoplay preload="auto"></video>
+    </div>
+
+    <!-- Opened on its own (not inside the home page): a small bar with Close. -->
+    <header class="pg-bar">
+        <button type="button" class="win-close" data-close aria-label="Close the page">Close</button>
+    </header>
+
+    <main>
+        <!-- ===== Hero + tour: one pinned view. The hero's words fade out, the iPhone rises from below the screen, and
+             then scrolling scrubs one recording of the app, step by step (js/mono-page.js). ===== -->
+        <section class="mo-tour" id="mo-tour" aria-label="Mono">
+            <div class="mo-pin" id="mo-pin">
+                <div class="pg-hero">
+                    <h1 class="pg-display">Track spending.<br>Nothing more.</h1>
+                    <div class="pg-hero-foot">
+                        <p class="pg-status">Soon in App Store</p>
+                        <p class="pg-hero-lead">A calm expense tracker. Type the amount, swipe, and get on with your day. Mono sorts the rest on its own.</p>
+                    </div>
+                    <span class="pg-scroll-cue" aria-hidden="true"></span>
+                </div>
+
+                <div class="mo-left">
+                    <p class="mo-count"><b id="mo-num">01</b> / 04</p>
+                    <h2 class="mo-title" id="mo-title"></h2>
+                </div>
+
+                <div class="mo-stage" id="mo-stage">
+                    <div class="dv mo-device" id="mo-device">
+                        <span class="dv-btn dv-btn--action"></span><span class="dv-btn dv-btn--up"></span><span class="dv-btn dv-btn--down"></span><span class="dv-btn dv-btn--power"></span>
+                        <div class="dv-body">
+                            <div class="dv-screen">
+                                <video id="mo-video" src="style/videos/mono/live/story.mp4" muted playsinline preload="auto" aria-label="A recording of Mono"></video>
+                                <span class="dv-island"></span>
+                                <span class="dv-glare"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ol class="mo-steps" id="mo-steps" aria-live="polite"></ol>
+                <nav class="mo-bar" id="mo-bar" aria-label="Chapters"></nav>
+            </div>
+        </section>
+
+        <!-- ===== A statement: the words light up as you read down ===== -->
+        <section class="pg-block mo-say-block" aria-label="Why Mono">
+            <p class="mo-say" id="mo-say" data-text="Most money apps want your time: budgets to plan, charts to study, goals to chase. *Mono wants three seconds.* Type what you spent, swipe, and close it. The rest sorts itself.">Most money apps want your time: budgets to plan, charts to study, goals to chase. <em>Mono wants three seconds.</em> Type what you spent, swipe, and close it. The rest sorts itself.</p>
+        </section>
+
+        <section class="pg-block" aria-label="Mono in numbers">
+            <ul class="mo-facts">
+                <li class="rv"><b data-count="3">0</b><strong>steps</strong><span>Amount, an optional name, a swipe. That’s an expense.</span></li>
+                <li class="rv"><b data-count="0">9</b><strong>accounts</strong><span>No sign-up. Open the app and start.</span></li>
+                <li class="rv"><b data-count="0">9</b><strong>servers</strong><span>Everything stays on your iPhone, even offline.</span></li>
+                <li class="rv"><b data-count="0">9</b><strong>ads or trackers</strong><span>No analytics and no third-party code.</span></li>
+            </ul>
+        </section>
+
+        <!-- ===== Widgets: a real Home Screen. Pick a size and the widget takes its slots while the apps make room;
+             lock the iPhone and the amounts hide, as they do in Mono. ===== -->
+        <section class="pg-block mw" id="widgets" aria-labelledby="mw-h">
+            <div class="mw-copy">
+                <h2 class="pg-h2 rv" id="mw-h">Your month<br>at a glance.</h2>
+                <p class="pg-lead rv">See where your month is going without opening the app. One tap adds an expense.</p>
+                <div class="mw-sizes rv" role="tablist" aria-label="Widget size">
+                    <button type="button" role="tab" data-size="small" aria-selected="false">Small</button>
+                    <button type="button" role="tab" data-size="medium" aria-selected="true">Medium</button>
+                    <button type="button" role="tab" data-size="large" aria-selected="false">Large</button>
+                    <span class="mw-sizes-line" aria-hidden="true"></span>
+                </div>
+                <p class="mw-caption rv" aria-live="polite">Adds a daily chart and your needs, extra and wants.</p>
+                <label class="mw-lock rv"><input type="checkbox" role="switch"><span class="mw-switch" aria-hidden="true"></span><span>iPhone locked</span></label>
+                <p class="mw-note rv">Amounts and block names stay hidden while your iPhone is locked. Choose what each size shows in Settings.</p>
+            </div>
+            <div class="mw-stage rv">
+                <div class="dv mw-device">
+                    <span class="dv-btn dv-btn--action"></span><span class="dv-btn dv-btn--up"></span><span class="dv-btn dv-btn--down"></span><span class="dv-btn dv-btn--power"></span>
+                    <div class="dv-body">
+                        <div class="dv-screen">
+                            <div class="mw-status"><span>9:41</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+                            <div class="mw-grid">
+                                <div class="mw-widget" role="img" aria-label="Mono widget">
+                                            <div class="mw-w" data-size="small">
+                                                <i class="mw-k">This month</i>
+                                                <div class="mw-foot"><i class="mw-k mw-r">Groceries</i><p class="mw-big"><b class="mw-r" data-n="59.75">0</b><small>USD</small></p></div>
+                                            </div>
+                                            <div class="mw-w" data-size="medium">
+                                                <i class="mw-k">This month</i>
+                                                <div class="mw-row"><div><i class="mw-k">Total spent</i><p class="mw-mid"><b class="mw-r" data-n="91">0</b><small>USD</small></p></div><svg class="mw-chart" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 37 H52 L56 3 L60 37 H72 L75 9 L78 37 H95"/><circle cx="95" cy="37" r="2.6"/></svg></div>
+                                                <div class="mw-cells"><span><i>Needs</i><b class="mw-r" data-n="48">0</b></span><span><i>Extra</i><b class="mw-r" data-n="25">0</b></span><span><i>Wants</i><b class="mw-r" data-n="18">0</b></span></div>
+                                            </div>
+                                            <div class="mw-w" data-size="large">
+                                                <i class="mw-k">This month</i>
+                                                <div class="mw-row"><div><i class="mw-k mw-r">Coffee</i><p class="mw-mid"><b class="mw-r" data-n="31.25">0</b><small>USD</small></p></div><svg class="mw-chart" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 37 H70 L74 3 L78 37 H95"/><circle cx="95" cy="37" r="2.6"/></svg></div>
+                                                <div class="mw-cells"><span><i>Needs</i><b class="mw-r" data-n="31.25">0</b></span><span><i>Extra</i><b class="mw-r" data-n="0">0</b></span><span><i>Wants</i><b class="mw-r" data-n="0">0</b></span></div>
+                                                <hr>
+                                                <div class="mw-row"><div><i class="mw-k mw-r">Groceries</i><p class="mw-mid"><b class="mw-r" data-n="59.75">0</b><small>USD</small></p></div><svg class="mw-chart" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 37 H62 L66 4 L70 37 H80 L83 27 L86 37 H95"/><circle cx="95" cy="37" r="2.6"/></svg></div>
+                                                <div class="mw-cells"><span><i>Needs</i><b class="mw-r" data-n="16.75">0</b></span><span><i>Extra</i><b class="mw-r" data-n="25">0</b></span><span><i>Wants</i><b class="mw-r" data-n="18">0</b></span></div>
+                                            </div>
+                                        </div>
+                            </div>
+                            <div class="mw-dock"><img src="style/icons/icon_mono.svg" alt=""><i></i><i></i><i></i></div>
+                            <span class="dv-island"></span>
+                            <span class="dv-glare"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Privacy ===== -->
+        <section class="pg-block" id="privacy" aria-labelledby="mo-privacy-h">
+            <h2 class="pg-h2 rv" id="mo-privacy-h">Private by design.</h2>
+            <p class="pg-lead rv">Your data stays on your iPhone. We never see it.</p>
+            <ul class="pg-promises rv">
+                <li>No account</li>
+                <li>No data collected</li>
+                <li>No tracking</li>
+                <li>No ads</li>
+                <li>No third parties</li>
+            </ul>
+            <div class="pg-policy rv">
+                <aside class="pg-policy-meta">
+                    <h3>Privacy Policy</h3>
+                    <dl>
+                        <div><dt>Effective date</dt><dd>November 8, 2026</dd></div>
+                        <div><dt>Developer</dt><dd>Mikhail Ramaniuk, Poland</dd></div>
+                        <div><dt>App</dt><dd>Mono for iPhone</dd></div>
+                    </dl>
+                </aside>
+                <div class="pg-policy-body">
+                    <section>
+                        <h3>1. Information We Collect</h3>
+                        <p>Mono is a minimalist personal finance tracker. You create spending categories (“blocks”) and log expenses manually. Mono does not collect any personal data. There is no account, no sign-up, no server, and no backend.</p>
+                    </section>
+                    <section>
+                        <h3>2. Where Your Data Is Stored</h3>
+                        <p>Everything you enter is stored on your device, using Apple’s SwiftData and UserDefaults. Mono never sends your data to the developer or to anyone else. Currency conversion uses rates built into the app, or rates you enter yourself, and makes no network requests.</p>
+                        <p><strong>iCloud Backup (optional).</strong> If you turn on iCloud Backup in Settings, Mono saves a copy of your blocks and expenses (their names, amounts, currencies and dates) in the private iCloud database of your own Apple Account, using Apple’s CloudKit. It is used only to restore your data, only you can access it, and the developer cannot see it. You can delete it at any time in the iOS Settings app → your name → iCloud → Manage Account Storage → Mono.</p>
+                        <p>Mono’s database is protected with iOS Data Protection, so it can’t be read while your iPhone is locked.</p>
+                        <p>Your Mono data may be included in your own iCloud or iTunes device backup. Those backups are controlled by Apple, not by the developer.</p>
+                    </section>
+                    <section>
+                        <h3>3. Home Screen Widgets</h3>
+                        <p>If you add a Mono widget, the app saves a small summary for it on your device: this month’s totals, the needs, extra and wants split, the daily totals for the chart, and the names of the blocks you chose to show. Individual expenses and their names are not included.</p>
+                        <p>The summary is kept in a storage area that only Mono and its own widget can read, it is updated whenever your data changes, and it never leaves your device. Amounts and block names in the widget are hidden while your iPhone is locked.</p>
+                    </section>
+                    <section>
+                        <h3>4. Sharing, Selling, and Tracking</h3>
+                        <p>We do not share, sell, or rent any data, and we do not track you. Mono contains no analytics, no advertising, and no third-party SDKs. No third parties receive any information from the app.</p>
+                    </section>
+                    <section>
+                        <h3>5. Data Retention and Deletion</h3>
+                        <p>Your data remains on your device until you remove it. You can delete individual blocks and transactions inside the app at any time, or delete everything at once with Settings → Erase All Data. Deleting the app permanently deletes all of its data on your device, including the widget summary.</p>
+                        <p>An iCloud Backup you made is kept in your iCloud until you delete it; Erase All Data and deleting the app do not remove it. Delete it in the iOS Settings app → your name → iCloud → Manage Account Storage → Mono.</p>
+                        <p>Before an app update changes how data is stored, Mono keeps a temporary safety copy on your device. It is deleted automatically once the update has opened successfully a few times, or right away with Erase All Data, and it is never included in device backups.</p>
+                    </section>
+                    <section>
+                        <h3>6. Children’s Privacy</h3>
+                        <p>Mono is not directed at children under 13. The app collects no data from anyone, including children.</p>
+                    </section>
+                    <section>
+                        <h3>7. Your Rights (GDPR &amp; CCPA)</h3>
+                        <p>Data protection laws such as the GDPR and CCPA give you the right to access, correct, and delete personal data held about you. Because Mono collects no personal data, we hold nothing about you, so there is nothing to access or delete on our side. All of your data is under your control on your device.</p>
+                    </section>
+                    <section>
+                        <h3>8. Changes to This Policy</h3>
+                        <p>If this policy changes, the updated version will be posted on this page with a new effective date.</p>
+                    </section>
+                    <section>
+                        <h3>9. Contact</h3>
+                        <p>Questions about this policy? Contact us at <a href="mailto:misharomaniuk15@icloud.com">misharomaniuk15@icloud.com</a>.</p>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Support (the menu bar's Support scrolls here) ===== -->
+        <section class="pg-block" id="support" aria-labelledby="mo-support-h">
+            <h2 class="pg-h2 rv" id="mo-support-h">How can we help?</h2>
+            <p class="pg-lead rv">Questions, ideas or something not working? We read every message and usually reply within 2–3 business days.</p>
+            <a class="pg-mail rv" href="mailto:misharomaniuk15@icloud.com?subject=Mono%20Support">misharomaniuk15@icloud.com<span aria-hidden="true">→</span></a>
+            <div class="pg-faq">
+                <details class="rv"><summary>How do I add an expense?</summary><p>On the main screen, choose the amount, currency and block, then slide the button to the right. You can also give the expense a name.</p></details>
+                <details class="rv"><summary>How do I create, rename, reorder or delete a block?</summary><p>Open Blocks. Tap a card to edit it, or long-press a card to reorder or delete it.</p></details>
+                <details class="rv"><summary>How do I delete a transaction?</summary><p>Open a block and swipe the transaction to the left.</p></details>
+                <details class="rv"><summary>Where is my data stored? Can I sync between devices?</summary><p>Your data is stored on your iPhone and is protected while it’s locked. Mono has no account and no server, so there is no live sync between devices. To move your data, turn on iCloud Backup in Settings, back up on one iPhone, then tap Restore from iCloud on the other one signed in to the same Apple Account.</p></details>
+                <details class="rv"><summary>I deleted the app — can I restore my data?</summary><p>Yes, if you made an iCloud Backup. Install Mono again, open Settings → iCloud Backup and tap Restore from iCloud. Without one, your data can only come back from your own device backup (iCloud or a computer backup). Mono keeps no other copy of your data.</p></details>
+                <details class="rv"><summary>How do I add a Mono widget?</summary><p>Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for Mono and choose small, medium or large. Tap the widget any time to open Mono, ready to add an expense.</p></details>
+                <details class="rv"><summary>How do I choose what the widget shows?</summary><p>In Mono, open Trends and tap the gear to open Settings, then Widget. Small and medium widgets show all your blocks or one block you pick; the large widget shows two or three blocks. You can also choose the currency for the total.</p></details>
+                <details class="rv"><summary>Why are my widget amounts hidden?</summary><p>To protect your privacy, Mono hides amounts and block names in the widget while your iPhone is locked. They appear again as soon as you unlock it.</p></details>
+                <details class="rv"><summary>How do I erase all my data?</summary><p>Open Settings and tap Erase All Data. This permanently deletes every block, expense and backup copy on this iPhone. Your settings stay. It can’t be undone. Your iCloud Backup is kept; delete it in the iOS Settings app → your name → iCloud → Manage Account Storage → Mono.</p></details>
+                <details class="rv"><summary>How are currencies converted?</summary><p>Mono uses fixed, approximate exchange rates built into the app, so it works fully offline. You can set your own rates in Settings → Currencies, or enter a rate when you change a block’s currency.</p></details>
+            </div>
+        </section>
+
+        <section class="pg-block pg-end">
+            <img class="pg-end-icon rv" src="style/icons/icon_mono.svg" alt="" width="104" height="104">
+            <h2 class="pg-end-title rv">Meet Mono.</h2>
+            <p class="pg-status rv">Soon in App Store</p>
+            <p class="pg-end-links rv"><a href="#support">Support</a><span aria-hidden="true">·</span><a href="#privacy">Privacy Policy</a></p>
+        </section>
+    </main>
+
+    <script src="js/present.js?v=1"></script>
+    <script src="js/mono-page.js?v=2"></script>
+</body>
+
+</html>

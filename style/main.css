@@ -203,6 +203,7 @@ html[data-theme="dark"] .logo-icon {
 .menubar-group > :nth-child(2) { --k: 1; }
 .menubar-group > :nth-child(3) { --k: 2; }
 .menubar-group > :nth-child(4) { --k: 3; }
+.menubar-group > :nth-child(5) { --k: 4; }
 
 .menubar-group--app > *,
 .menubar.is-app .menubar-group--site > * {
@@ -228,33 +229,6 @@ html[data-theme="dark"] .logo-icon {
     pointer-events: auto;
     transition-duration: 300ms, 520ms, 340ms;
     transition-delay: calc(120ms + var(--k, 0) * 60ms);
-}
-
-.menubar.is-app .menubar-group--app.is-refreshing > * {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translate3d(-6px, 0, 0);
-    transition-duration: 160ms;
-    transition-delay: 0ms;
-}
-
-.menu-row--head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-weight: 600;
-}
-
-.menu-status {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    background-color: var(--color-gray-line);
 }
 
 /* ====== MENU POPOVERS ====== */
@@ -469,123 +443,8 @@ html.has-splash .splash {
 
 .dock.is-hover .dock-apps { gap: 34px; }
 
-/* ---- minimised windows: a separator, then window thumbnails (right end of the dock) ---- */
+
 .dock { gap: 0; }
-
-.dock-sep {
-    align-self: stretch;
-    width: 0;
-    margin: 4px 0;
-    background-color: var(--card-border);
-    opacity: 0;
-    transition: width 300ms var(--ease-out), margin 300ms var(--ease-out), opacity 300ms var(--ease-out);
-}
-
-.dock.has-windows .dock-sep {
-    width: 1px;
-    margin: 4px 18px;
-    background-color: color-mix(in srgb, var(--text-primary) 18%, transparent);
-    opacity: 1;
-}
-
-.dock-windows {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    height: 58px;
-}
-
-.dock-window {
-    position: relative;
-    width: 0;
-    height: 46px;
-    margin-bottom: 11px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    -webkit-appearance: none;
-    appearance: none;
-    transition: width 300ms var(--ease-out);
-}
-
-.dock-window.is-in { width: 74px; }
-
-.dock.is-measuring .dock-sep,
-.dock.is-measuring .dock-window {
-    transition: none;
-}
-
-.dock-window-card {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: 6px;
-    background-color: var(--bg-card);
-    box-shadow: 0 0 0 0.5px var(--card-border), 0 4px 10px rgba(0, 0, 0, 0.14);
-    opacity: 0;
-    transform: scale(0.92);
-    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
-}
-
-.dock-window.is-filled .dock-window-card {
-    opacity: 1;
-    transform: none;
-}
-
-.dock-window-bar {
-    flex: none;
-    display: flex;
-    gap: 2.5px;
-    padding: 3.5px 4px;
-}
-
-.dock-window-bar i {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background-color: #FF5F57;
-}
-
-.dock-window-bar i:nth-child(2) { background-color: #FEBC2E; }
-.dock-window-bar i:nth-child(3) { background-color: #28C840; }
-
-.dock-window-shot {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    object-fit: cover;
-}
-
-.dock-window-shot--support {
-    display: grid;
-    place-items: center;
-    background-color: color-mix(in srgb, var(--bg-main) 60%, var(--bg-card));
-}
-
-.dock-window-shot--support b {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-secondary);
-}
-
-.dock-window-badge {
-    position: absolute;
-    right: -6px;
-    bottom: -6px;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-    opacity: 0;
-    transition: opacity 220ms var(--ease-out) 80ms;
-}
-
-.dock-window.is-filled .dock-window-badge { opacity: 1; }
-
-.dock-window:hover .dock-window-card { transform: translateY(-3px); }
 
 .dock-apps {
     display: flex;
@@ -636,55 +495,51 @@ html.has-splash .splash {
     transform: scale(1);
 }
 
-/* ====== WINDOW TRAFFIC LIGHTS (space + support windows) ====== */
-.sp-lights {
-    display: flex;
-    gap: 8px;
+/* ====== CLOSE BUTTON (app pages: Intent, Space, Support) ======
+   The pages open full size inside the home page, so there are no window lights: just one white Close. */
+.win-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
     margin-right: auto;
-    padding-left: 4px;
-}
-
-.sp-light {
-    display: grid;
-    place-items: center;
-    width: 13px;
-    height: 13px;
-    padding: 0;
-    border: 0.5px solid rgba(0, 0, 0, 0.12);
-    border-radius: 50%;
-    color: transparent;
+    padding: 0 14px 0 11px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1D1D1F;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.08);
     cursor: pointer;
-    transition: color 120ms var(--ease-out), filter 120ms var(--ease-out);
+    transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
 
-.sp-light svg {
-    width: 9px;
-    height: 9px;
+html[data-theme="dark"] .win-close {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
-.sp-light--close { background: #FF5F57; }
-.sp-light--min { background: #FEBC2E; }
-.sp-light--zoom { background: #28C840; }
-
-.sp-lights:hover .sp-light,
-.sp-lights:focus-within .sp-light {
-    color: rgba(0, 0, 0, 0.55);
+.win-close svg {
+    width: 11px;
+    height: 11px;
 }
 
-.sp-light:active {
-    filter: brightness(0.85);
-}
+.win-close:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.14); }
+.win-close:active { transform: scale(0.95); }
 
-/* ====== SPACE WINDOW (HOME) ====== */
-.space-host {
+/* ====== APP PAGE HOST (HOME) ======
+   An app's page opens full size under the menu bar, with the same rise-and-scale the windows had. */
+.space-hosts {
     position: fixed;
     inset: 32px 0 0;
     z-index: 40;
-    display: flex;
-    justify-content: center;
-    padding: 18px 2vw 2vw;
     pointer-events: none;
-    transition: inset 420ms var(--ease-spring), padding 420ms var(--ease-spring);
+}
+
+.space-host {
+    position: absolute;
+    inset: 0;
+    display: flex;
 }
 
 .space-host[hidden] {
@@ -693,9 +548,8 @@ html.has-splash .splash {
 
 .space-frame {
     flex: 1;
-    max-width: 1800px;
+    width: 100%;
     border: 0;
-    border-radius: 18px;
     background: transparent;
     color-scheme: normal;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.06);
@@ -704,8 +558,7 @@ html.has-splash .splash {
     transform-origin: 50% 60%;
     transition:
         opacity 380ms var(--ease-out),
-        transform 560ms var(--ease-spring),
-        border-radius 420ms var(--ease-spring);
+        transform 560ms var(--ease-spring);
 }
 
 html[data-theme="dark"] .space-frame {
@@ -718,32 +571,67 @@ html[data-theme="dark"] .space-frame {
     pointer-events: auto;
 }
 
-.space-host.is-closing .space-frame {
+.space-host.is-closing .space-frame,
+.space-host.is-leaving .space-frame {
     transition: opacity 260ms var(--ease-out), transform 320ms var(--ease-out);
     transform: scale(0.96);
 }
 
-.space-host.is-minimizing .space-frame {
-    transition: opacity 480ms var(--ease-in-out), transform 500ms var(--ease-in-out);
-    transform-origin: 50% 100%;
-    transform: translateY(40%) scale(0.08, 0.04);
+/* ---- the menu bar while a page is open: Close + Support on the left, the App Store on the right ---- */
+.menubar-logo {
+    max-width: 40px;
+    overflow: hidden;
+    transition: transform var(--dur-press) var(--ease-out), max-width 420ms var(--ease-spring), opacity 260ms var(--ease-out), padding 420ms var(--ease-spring);
 }
 
-/* The genie is driven by the Web Animations API; CSS transitions must not fight it. */
-.space-host.is-genie .space-frame {
-    transition: none;
-    will-change: transform, clip-path;
-}
-
-.space-host.is-max {
-    inset: 0;
-    z-index: 60;
+.menubar.is-app .menubar-logo {
+    max-width: 0;
     padding: 0;
+    opacity: 0;
+    pointer-events: none;
 }
 
-.space-host.is-max .space-frame {
-    max-width: none;
-    border-radius: 0;
+/* In the menu bar: just a white cross, no pill. */
+.win-close--bar,
+html[data-theme="dark"] .win-close--bar {
+    color: var(--text-strong);
+    width: 26px;
+    height: 24px;
+    margin: 0 6px 0 -4px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    box-shadow: none;
+    opacity: 0.9;
+    transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+
+html[data-theme="dark"] .win-close--bar { color: #FFFFFF; }
+.win-close--bar:hover { opacity: 1; box-shadow: none; }
+
+.win-close--bar svg {
+    width: 12px;
+    height: 12px;
+}
+
+.menubar.is-app .menubar-clock { display: none; }
+
+.menubar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 22px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    animation: menubar-in 420ms var(--ease-out) both;
+}
+
+.menubar-status[hidden] { display: none; }
+
+@keyframes menubar-in {
+    from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
 }
 
 html.space-open .dock {

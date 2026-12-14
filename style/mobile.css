@@ -99,54 +99,225 @@
         transform: none !important;
     }
 
-    .space-host {
-        padding: 12px 10px 0;
-    }
-
-    .space-frame {
-        border-radius: 16px 16px 0 0;
-    }
-
     html.space-open,
     html.space-open body {
         overflow: hidden;
     }
+}
 
-    /* ====== SPACE PAGE ====== */
-    body.sp-page {
-        display: block;
+/* ====== HOME ON iPHONE AND iPAD: A HOME SCREEN ======
+   Widgets for the studio and each app on a soft wallpaper, and the dock at the bottom.
+   On wider screens the menu bar and the dock do this (.ios-home is hidden). */
+.ios-home { display: none; }
+
+@media screen and (max-width: 900px) {
+    /* The wallpaper: two soft lights behind the dots. */
+    body.home::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+            radial-gradient(60% 45% at 15% 10%, rgba(124, 109, 242, 0.22), transparent 70%),
+            radial-gradient(55% 40% at 90% 75%, rgba(22, 108, 254, 0.16), transparent 70%);
+        pointer-events: none;
     }
 
-    .sp-container {
-        display: block;
-        padding: 12px 10px 0;
+    html[data-theme="dark"] body.home::before {
+        background:
+            radial-gradient(60% 45% at 15% 10%, rgba(124, 109, 242, 0.32), transparent 70%),
+            radial-gradient(55% 40% at 90% 75%, rgba(22, 108, 254, 0.22), transparent 70%);
     }
 
-    .sp-window {
-        border-radius: 16px;
-        overflow: clip;
-    }
-
-    .sp-window-bar {
+    /* The menu bar stays at the top while the page scrolls under it. */
+    .menubar {
         position: sticky;
         top: 0;
-        z-index: 5;
-        height: 48px;
-        padding: 0 10px;
-        gap: 10px;
+        padding-top: env(safe-area-inset-top);
+        height: calc(40px + env(safe-area-inset-top));
     }
 
-    .sp-window-body,
-    .sp-window-scroll {
-        position: static;
-        overflow: visible;
+    /* The menu bar: just the studio. Its menus are widgets here. */
+    .menubar-group--site .menu:not(:first-child) { display: none; }
+    .menubar-item#link-invercaro { font-weight: 700; }
+
+    body.home { padding-bottom: 0; }
+    .projects-canvas { padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+
+    .ios-home {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
     }
 
-    .sp-scrollbar {
-        display: none;
+    .ios-w {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 16px;
+        border: 0;
+        border-radius: 24px;
+        color: var(--text-strong);
+        text-align: left;
+        font: inherit;
+        background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+        -webkit-backdrop-filter: blur(24px) saturate(170%);
+        backdrop-filter: blur(24px) saturate(170%);
+        box-shadow: 0 0 0 0.5px var(--card-border), 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: transform var(--dur-press) var(--ease-out);
     }
 
-    .ap {
-        --ap-pad: 20px;
+    html[data-theme="dark"] .ios-w {
+        background: color-mix(in srgb, #1C1C1F 72%, transparent);
+        box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.4);
     }
+
+    html.is-loaded .ios-w { animation: ios-pop 700ms var(--ease-spring) both; animation-delay: calc(120ms + var(--k, 0) * 60ms); }
+
+    @keyframes ios-pop {
+        from { opacity: 0; transform: scale(0.86) translateY(14px); filter: blur(6px); }
+    }
+
+    .ios-w--hero,
+    .ios-w--about { grid-column: 1 / -1; }
+
+    .ios-w--hero { min-height: 172px; }
+
+    .ios-w-logo {
+        width: 26px;
+        height: 26px;
+    }
+
+    html[data-theme="dark"] .ios-w-logo { filter: invert(1); }
+
+    .ios-w-kicker {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .ios-w--hero .ios-w-kicker { margin-top: auto; }
+
+    .ios-w-title {
+        margin-top: 4px;
+        font-size: clamp(24px, 7vw, 32px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+    }
+
+    .ios-w-text {
+        margin-top: 6px;
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: var(--text-secondary);
+    }
+
+    .ios-w--note .ios-w-text { color: var(--text-primary); }
+
+    .ios-w-link {
+        margin-top: 12px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--text-strong);
+        text-decoration: none;
+    }
+
+    /* App widgets: tinted like the app, tap to open its page. */
+    .ios-w--app {
+        aspect-ratio: 1;
+        color: #FFFFFF;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ios-w--app:active { transform: scale(0.96); }
+    .ios-w--app:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .ios-w--mono { background: linear-gradient(155deg, #3049E8, #121A5C 75%); }
+    .ios-w--intent { background: linear-gradient(155deg, #2E8BFF, #0B3F94 80%); }
+    .ios-w--sileo { background: linear-gradient(155deg, #8B74E0, #3A2A7E 80%); }
+
+    html[data-theme="dark"] .ios-w--mono { background: linear-gradient(155deg, #26389F, #0B1034 75%); }
+    html[data-theme="dark"] .ios-w--intent { background: linear-gradient(155deg, #1C6CD0, #082A63 80%); }
+    html[data-theme="dark"] .ios-w--sileo { background: linear-gradient(155deg, #6A55BC, #261A57 80%); }
+
+    .ios-w-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .ios-w-top img {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .ios-w-top small {
+        font-size: 11.5px;
+        font-weight: 600;
+        opacity: 0.8;
+        white-space: nowrap;
+    }
+
+    .ios-w-name {
+        margin-top: auto;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .ios-w-line {
+        margin-top: 2px;
+        font-size: 13.5px;
+        line-height: 1.3;
+        opacity: 0.82;
+    }
+
+    /* The dock: fixed at the bottom, frosted, as on iOS. */
+    .dock {
+        position: fixed !important;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        width: auto;
+        max-width: 420px;
+        margin: 0 auto;
+        justify-content: center;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 32px;
+        background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        backdrop-filter: blur(26px) saturate(180%);
+        box-shadow: 0 0 0 0.5px var(--card-border), 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    html[data-theme="dark"] .dock { background: color-mix(in srgb, #2A2A2E 55%, transparent); }
+
+    .dock-apps { gap: 0; width: 100%; justify-content: space-around; height: 62px; }
+    .dock-icon { width: 60px; height: 60px; border-radius: 14px; }
+    .dock-dot { display: none; }
+    .dock-app:active .dock-icon { filter: brightness(0.8); }
+}
+
+/* iPad: more room, so three columns with the studio widget wide. */
+@media screen and (min-width: 700px) and (max-width: 900px) {
+    .ios-home { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; gap: 20px; }
+    .ios-w--hero { grid-column: span 4; min-height: 200px; }
+    .ios-w--about { grid-column: span 4; }
+}
+
+/* The open page starts under the taller menu bar. */
+@media screen and (max-width: 900px) {
+    .space-hosts { inset: 40px 0 0; }
 }

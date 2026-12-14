@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intent — Travel Planner for iPhone</title>
+    <meta name="description" content="Intent turns every trip into a travel note: cities, days, tickets and photos in one place. When you're back, your map fills in. On the App Store.">
+
+    <link rel="icon" type="image/svg+xml" href="style/icons/icon_intent.svg">
+    <link rel="apple-touch-icon" href="style/icons/icon_intent.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+    <link rel="stylesheet" href="style/main.css?v=79">
+    <link rel="stylesheet" href="style/intent.css?v=9">
+    <script>
+        (function () {
+            /* Opened directly: show it on the home page, full size. Inside the home page it is an iframe. `?page` keeps the plain page. */
+            if (window.self === window.top && !/[?&]page\b/.test(location.search)) {
+                location.replace('index.html?open=' + encodeURIComponent('intent.html' + location.hash));
+                return;
+            }
+            try {
+                var h = new Date().getHours();
+                document.documentElement.setAttribute('data-theme', h >= 6 && h < 18 ? 'light' : 'dark');
+            } catch (e) {}
+            if (window.self !== window.top) document.documentElement.classList.add('is-embed');
+            document.documentElement.classList.add('is-loaded');
+        })();
+    </script>
+</head>
+
+<body class="ix-page">
+    <!-- The hero's video. While you scroll into the tour it fades back to 0.1 and stays behind the page. -->
+    <div class="ix-bg" id="ix-bg" aria-hidden="true">
+        <video class="ix-bg-video" id="ix-bg-video" src="style/videos/intent/intent_hero.mp4" poster="style/videos/intent/intent_hero_poster.jpg" muted loop playsinline autoplay preload="auto"></video>
+    </div>
+
+    <!-- Opened on its own (not inside the home page): a small bar with Close and the App Store. -->
+    <header class="ix-bar">
+        <button type="button" class="win-close" data-close aria-label="Close the page">Close</button>
+    </header>
+
+    <main id="top">
+        <!-- ===== Hero + feature tour: one pinned view. The hero's words fade out in place, the chapter's words fade in,
+             and the iPhone rises from below the screen. Then each chapter plays a recording of the app. ===== -->
+        <section class="ix-tour" id="ix-tour" aria-label="Intent">
+            <div class="ix-pin" id="ix-pin">
+                <div class="ix-hero" id="ix-hero">
+                    <h1 class="ix-display">Plan the trip.<br>Keep the journey.</h1>
+                    <p class="ix-hero-lead">Every trip becomes a travel note: cities, days, tickets and photos in one place. And when you’re back, your map fills in.</p>
+                </div>
+
+                <div class="ix-copy" id="ix-copy" aria-live="polite">
+                    <h2 class="ix-title" id="ix-title"></h2>
+                    <p class="ix-lead" id="ix-lead"></p>
+                </div>
+
+                <div class="ix-stage" id="ix-stage">
+                    <div class="ix-device" id="ix-device">
+                        <div class="ix-phone">
+                            <div class="ix-screen" id="ix-screen">
+                                <video class="ix-video is-on" muted playsinline preload="auto"></video>
+                                <video class="ix-video" muted playsinline preload="auto"></video>
+                            </div>
+                            <span class="ix-island" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <a class="store-btn store-btn--glass ix-stage-store" href="https://apps.apple.com/pl/app/intent-travel-planner/id6826321131" target="_blank" rel="noopener">
+                        <svg class="store-btn-logo" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.06 10.6c-.02-2.13 1.74-3.16 1.82-3.21-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.48 2.11-1.49 2.58-.38 6.39 1.07 8.48.71 1.02 1.55 2.17 2.65 2.13 1.07-.04 1.47-.69 2.76-.69 1.28 0 1.65.69 2.77.67 1.15-.02 1.87-1.04 2.57-2.07.81-1.18 1.14-2.33 1.16-2.39-.03-.01-2.22-.85-2.24-3.38zM11.94 4.34c.59-.71.98-1.7.87-2.69-.85.03-1.87.56-2.48 1.27-.54.63-1.02 1.64-.89 2.61.94.07 1.91-.48 2.5-1.19z"/></svg>
+                        <span class="store-btn-text"><small>Download on the</small>App Store</span>
+                    </a>
+                </div>
+
+                <nav class="ix-rail" id="ix-rail" aria-label="Chapters">
+                    <ol class="ix-rail-list" id="ix-rail-list"></ol>
+                    <button type="button" class="ix-play" id="ix-play" aria-pressed="false" aria-label="Play the feature tour">
+                        <svg class="ix-play-ic" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6.5 4.8v10.4c0 .6.66.97 1.17.65l8.2-5.2a.77.77 0 0 0 0-1.3l-8.2-5.2a.77.77 0 0 0-1.17.65z"/></svg>
+                        <svg class="ix-pause-ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor"/></svg>
+                        <span class="ix-play-label">Play tour</span>
+                    </button>
+                </nav>
+            </div>
+            <!-- One scroll stop for the hero and one per chapter (filled by js/intent-page.js). -->
+            <div class="ix-stops" id="ix-stops" aria-hidden="true"></div>
+        </section>
+
+        <!-- ===== A short presentation ===== -->
+        <section class="ix-about ix-block">
+            <p class="ix-kicker rv">What is Intent</p>
+            <h2 class="ix-statement rv">A travel note for every trip. <span>Plan the cities and the days, keep the tickets close, and when you’re back, watch your map fill in.</span></h2>
+        </section>
+
+        <section class="ix-how ix-block" aria-labelledby="ix-how-h">
+            <p class="ix-kicker rv" id="ix-how-h">How it works</p>
+            <!-- A flight route through the four steps; the plane flies it as you scroll (js/intent-page.js). -->
+            <div class="ix-route" id="ix-route">
+                <svg class="ix-route-svg" aria-hidden="true"><path class="ix-route-line"/><path class="ix-route-done"/></svg>
+                <span class="ix-plane" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 12c0-.83-.67-1.5-1.5-1.5h-5.3L9.9 3h-2l2.4 7.5H5.4L3.6 8.2H2l1.1 3.8L2 15.8h1.6l1.8-2.3h4.9L7.9 21h2l4.8-7.5H20c.83 0 1.5-.67 1.5-1.5z"/></svg></span>
+                <ol class="ix-steps">
+                    <li class="rv"><span class="ix-step-n">1</span><div class="ix-step-text"><strong>Start a trip</strong><span>Pick a country and the dates. The note opens with a photo of the place.</span></div></li>
+                    <li class="rv"><span class="ix-step-n">2</span><div class="ix-step-text"><strong>Add the cities</strong><span>Each city is a step, with its days and the way you’ll get there.</span></div></li>
+                    <li class="rv"><span class="ix-step-n">3</span><div class="ix-step-text"><strong>Plan the days</strong><span>Places, notes and tickets on a day and a time, or kept for later.</span></div></li>
+                    <li class="rv"><span class="ix-step-n">4</span><div class="ix-step-text"><strong>Keep the journey</strong><span>Finished trips move to the archive, and their countries colour your map.</span></div></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="ix-features ix-block" aria-labelledby="ix-feat-h">
+            <p class="ix-kicker rv" id="ix-feat-h">Also in Intent</p>
+            <div class="ix-grid">
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1a2 2 0 0 0 0 4v1a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 14.5v-1a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.2"/></svg></span>
+                    <h3>Tickets, offline</h3>
+                    <p>Flights turn into boarding-pass cards. Bookings and files open right in the app, with no connection.</p>
+                </article>
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.6 14.3c2.4-.3 4.3 1.2 4.9 4.2"/></svg></span>
+                    <h3>Plan it together</h3>
+                    <p>Share a trip with the friends you travel with: cities, places, notes and files.</p>
+                </article>
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span>
+                    <h3>Compare maps</h3>
+                    <p>Scan a friend’s code and see where your maps meet. It holds only a name, countries and a city count.</p>
+                </article>
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m4 15 4.5-4 4 3.5L15 12l5 4.5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></span>
+                    <h3>A card for every country</h3>
+                    <p>The cities, the days and the places, with an album for your photos. Share it as it is.</p>
+                </article>
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z"/></svg></span>
+                    <h3>Ten languages</h3>
+                    <p>English, German, Spanish, French, Hindi, Dutch, Polish, Portuguese, Russian and Ukrainian.</p>
+                </article>
+                <article class="ix-tile rv">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span>
+                    <h3>Private by design</h3>
+                    <p>No account, no sign-up, no tracking. Your trips stay on your iPhone.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="ix-support ix-faq ix-block" id="support" aria-labelledby="ix-faq-h">
+            <p class="ix-kicker rv" id="ix-faq-h">Support</p>
+            <h2 class="ix-statement rv">How can we help?</h2>
+            <p class="ix-support-lead rv">Questions, ideas or something not working? We read every message.</p>
+            <div class="ix-support-cards">
+                <a class="ix-support-card rv" href="mailto:misharomaniuk15@icloud.com?subject=Intent%20Support">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+                    <span><strong>Contact support</strong><span>misharomaniuk15@icloud.com · we usually reply within 2–3 business days</span></span>
+                </a>
+                <a class="ix-support-card rv" href="#privacy">
+                    <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span>
+                    <span><strong>Privacy Policy</strong><span>Intent collects no data. Read how your information is handled.</span></span>
+                </a>
+            </div>
+            <div class="ix-faq-list">
+                <details class="rv"><summary>How do I plan a trip?</summary><p>On My Trips, tap + and choose the country and dates. Open the trip and tap Add Step to add the cities you’ll visit. In a city, tap Add for places and notes: give them a day and a time, or leave them in Not planned yet for later.</p></details>
+                <details class="rv"><summary>How do I add tickets and bookings?</summary><p>Open the trip’s Documents tab and tap Add File, or add files to a city, a place or the journey between cities. Flight tickets show as boarding-pass cards with the route and flight number, and everything opens in the app, even offline.</p></details>
+                <details class="rv"><summary>How do I add countries I visited before?</summary><p>Open the Map, tap the country and choose Mark Visited. For small countries that are hard to tap, use the search button next to the tab bar.</p></details>
+                <details class="rv"><summary>Where is my data stored?</summary><p>Your trips are stored only on your iPhone. Intent has no account and no server. To move a trip, share it and open it on the other device.</p></details>
+                <details class="rv"><summary>How do I share a trip?</summary><p>Open the trip and tap the share button. Your friend opens the file in Intent and gets their own copy, with its cities, places, notes and files.</p></details>
+                <details class="rv"><summary>Where do the country photos come from?</summary><p>They come with the app, so they show without an internet connection. You can use your own photo instead with Change Cover Photo in the trip’s … menu.</p></details>
+            </div>
+        </section>
+
+        <section class="ix-privacy ix-block" id="privacy" aria-labelledby="ix-privacy-h">
+            <p class="ix-kicker rv">Privacy</p>
+            <h2 class="ix-statement rv" id="ix-privacy-h">Private by design.</h2>
+            <p class="ix-support-lead rv">Your trips stay on your iPhone. We never see them.</p>
+            <div class="ix-policy rv">
+                <dl class="ix-policy-meta">
+                    <div><dt>Effective date</dt><dd>October 22, 2026</dd></div>
+                    <div><dt>Developer</dt><dd>Mikhail Ramaniuk, Poland</dd></div>
+                    <div><dt>App</dt><dd>Intent for iPhone</dd></div>
+                </dl>
+                <div class="ix-policy-body">
+                    <section>
+                        <h3>1. Information We Collect</h3>
+                        <p>Intent is a trip planner. You create trips, add cities, places, notes and files, and mark the countries you have visited. The developer does not collect any of it. There is no account, no sign-up and no server of ours that your data is sent to.</p>
+                    </section>
+                    <section>
+                        <h3>2. Where Your Data Is Stored</h3>
+                        <p>Everything you enter, the files and photos you add and the photos in your country albums are stored only on your device, in the app’s private storage. Settings such as the app language and the name on your shared map are stored on your device as well.</p>
+                        <p>Your Intent data may be included in your own iCloud or computer backup of the device. Those backups are controlled by Apple, not by the developer.</p>
+                    </section>
+                    <section>
+                        <h3>3. Internet Services Intent Uses</h3>
+                        <p>Intent works without the internet, except for one feature that asks another service for public information. The request does not contain your trips, notes, files or anything that identifies you.</p>
+                        <ul class="ix-policy-list">
+                            <li><strong>Country photos.</strong> The pictures of countries come with the app. Nothing is downloaded to show them, and no request is sent.</li>
+                            <li><strong>City search.</strong> When you search for a city to add to a trip, the text you type is sent to Apple Maps to find matching cities. Intent does not use your location. See <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s Privacy Policy</a>.</li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3>4. Camera, Photos and Files</h3>
+                        <p>Intent uses the camera only to scan a friend’s map code, and only while the scanner is open. Nothing is recorded or saved. Photos and files are added only when you pick them, and copies are kept in the app. Reading the route from a flight ticket happens on your device.</p>
+                    </section>
+                    <section>
+                        <h3>5. Sharing</h3>
+                        <p>Intent shares only when you ask it to. A shared trip contains that trip with its cities, places, notes and files. A shared map or map code contains the name you chose, the countries you have visited and the number of cities. You choose who receives them through the iOS share sheet. Trips and maps you receive are saved only on your device.</p>
+                    </section>
+                    <section>
+                        <h3>6. Sharing, Selling, and Tracking</h3>
+                        <p>We do not share, sell, or rent any data, and we do not track you. Intent contains no analytics, no advertising and no third-party SDKs.</p>
+                    </section>
+                    <section>
+                        <h3>7. Data Retention and Deletion</h3>
+                        <p>Your data stays on your device until you remove it. You can delete any trip, city, place, note, file or album photo in the app. Deleting a trip also deletes its files. Deleting the app permanently deletes all of its data.</p>
+                    </section>
+                    <section>
+                        <h3>8. Children’s Privacy</h3>
+                        <p>Intent is not directed at children under 13. The app collects no data from anyone, including children.</p>
+                    </section>
+                    <section>
+                        <h3>9. Your Rights (GDPR &amp; CCPA)</h3>
+                        <p>Data protection laws such as the GDPR and CCPA give you the right to access, correct, and delete personal data held about you. Because Intent collects no personal data, we hold nothing about you, so there is nothing to access or delete on our side. All of your data is under your control on your device.</p>
+                    </section>
+                    <section>
+                        <h3>10. Changes to This Policy</h3>
+                        <p>If this policy changes, the updated version will be posted on this page with a new effective date.</p>
+                    </section>
+                    <section>
+                        <h3>11. Contact</h3>
+                        <p>Questions about this policy? Contact us at <a href="mailto:misharomaniuk15@icloud.com?subject=Intent%20Privacy">misharomaniuk15@icloud.com</a>.</p>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="ix-end ix-block">
+            <img class="ix-end-icon rv" src="style/icons/icon_intent.svg" alt="" width="96" height="96">
+            <h2 class="ix-end-title rv">Meet Intent.</h2>
+            <p class="ix-end-lead rv">Plan the trip. Keep the journey.</p>
+            <a class="store-btn store-btn--glass rv" href="https://apps.apple.com/pl/app/intent-travel-planner/id6826321131" target="_blank" rel="noopener">
+                <svg class="store-btn-logo" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.06 10.6c-.02-2.13 1.74-3.16 1.82-3.21-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.48 2.11-1.49 2.58-.38 6.39 1.07 8.48.71 1.02 1.55 2.17 2.65 2.13 1.07-.04 1.47-.69 2.76-.69 1.28 0 1.65.69 2.77.67 1.15-.02 1.87-1.04 2.57-2.07.81-1.18 1.14-2.33 1.16-2.39-.03-.01-2.22-.85-2.24-3.38zM11.94 4.34c.59-.71.98-1.7.87-2.69-.85.03-1.87.56-2.48 1.27-.54.63-1.02 1.64-.89 2.61.94.07 1.91-.48 2.5-1.19z"/></svg>
+                <span class="store-btn-text"><small>Download on the</small>App Store</span>
+            </a>
+            <p class="ix-end-meta rv">For iPhone · iOS 26.3 or later</p>
+            <p class="ix-end-links rv"><a href="#support">Support</a><span aria-hidden="true">·</span><a href="#privacy">Privacy Policy</a></p>
+        </section>
+    </main>
+
+        <script src="js/intent-page.js?v=7"></script>
+</body>
+
+</html>
