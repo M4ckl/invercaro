@@ -68,8 +68,9 @@
   const appGroup = document.getElementById('menubar-app');
   const supportBtn = document.getElementById('menubar-support');
   const statusEl = document.getElementById('menubar-status');
-  /* On the right while a page is open: where the app is. Intent has its App Store button in the page itself. */
-  const STATUS = { mono: 'Soon in App Store', sileo: 'In design' };
+  /* On the right while a page is open: where the app is, a link when it's out. Intent has its App Store button in the page itself. */
+  const STATUS = { mono: 'App Store', sileo: 'In design' };
+  const STORE = { mono: 'https://apps.apple.com/pl/app/monospend-expense-tracker/id6822778025' };
 
   function setBar(p) {
     if (!menubar || !appGroup) return;
@@ -89,6 +90,7 @@
       statusEl.textContent = STATUS[p.app] || '';
       statusEl.hidden = !STATUS[p.app];
       statusEl.classList.toggle('is-design', p.app === 'sileo');
+      if (STORE[p.app]) statusEl.href = STORE[p.app]; else statusEl.removeAttribute('href');
     }
   }
 
