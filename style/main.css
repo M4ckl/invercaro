@@ -629,9 +629,6 @@ html[data-theme="dark"] .win-close--bar { color: #FFFFFF; }
 }
 
 .menubar-status[hidden] { display: none; }
-a.menubar-status[href] { color: var(--text-primary, inherit); text-decoration: none; transition: opacity 200ms var(--ease-out); }
-a.menubar-status[href]::after { content: "↗"; font-weight: 500; }
-a.menubar-status[href]:hover { opacity: 0.7; }
 
 @keyframes menubar-in {
     from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
