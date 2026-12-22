@@ -4,6 +4,8 @@
      from below the screen into the middle.
    - Tour: the view stays pinned, one screen height per chapter. Each chapter plays its recording of the app in the
      phone. Play runs the chapters one after another (each one to the end of its video).
+   - Two presentations share the pinned view (the switch on top): "1.1" plays the new version in one phone, "Compare to
+     older version" (#compare) plays 1.0 and 1.1 side by side, with the full list of changes below.
    Embedded in the home page (an iframe) it talks to js/space-window.js: ready, close, open (links), visible, theme,
    support (the menu bar's Support scrolls to this page's Support section). */
 (function () {
@@ -13,20 +15,34 @@
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
     const tell = (msg) => window.parent.postMessage({ space: true, ...msg }, '*');
-    const V = 'style/videos/intent/features/';
-    const clip = (i) => `${V}${CH[i].video}.mp4?v=2`; // v=2: recorded from the current Intent
+    const NEW = 'style/videos/intent/v11/';       // recorded from Intent 1.1
+    const OLD = 'style/videos/intent/features/';  // recorded from Intent 1.0
+    const file = (dir, name) => `${dir}${name}.mp4?v=3`;
 
-    const CH = [
-        { label: 'New trip', video: 'newtrip', title: 'Pick a country<br>and the dates.', lead: 'The note is ready in a second, with a photo of the country and the trip’s length at a glance.' },
-        { label: 'Steps', video: 'steps', title: 'City by city.', lead: 'Rome, then Florence, then Venice. Each city is a step, in order, with the days you’ll spend there.' },
-        { label: 'Day by day', video: 'daybyday', title: 'Every day,<br>planned.', lead: 'Inside each city, give your places a day and a time. Or keep them for whenever.' },
-        { label: 'Places & notes', video: 'addplace', title: 'Places, notes<br>and files.', lead: 'Add what you want to see, a reminder or a file to any city, on a day or not yet.' },
-        { label: 'Calendar', video: 'calendar', title: 'The whole trip,<br>by day.', lead: 'Swipe through the days and see what’s planned, when, and in which city.' },
-        { label: 'Map', video: 'share', title: 'Your map,<br>ready to share.', lead: 'Finished trips colour in their countries. One tap turns your map into an image: countries, cities and the share of the world you’ve seen.' },
-        { label: 'Compare', video: 'compare', title: 'Compare<br>with friends.', lead: 'Scan a friend’s code and see where your maps meet. It holds only a name, countries and a city count.' },
-        { label: 'Archive', video: 'archive', title: 'Every trip, kept.', lead: 'Finished trips move to the archive by themselves, each one a card with its photo, stops and days.' },
-        { label: 'Cards', video: 'card', title: 'A card for<br>every country.', lead: 'The cities, the days and the places, with an album for your photos. Share it as it is.' },
+    /* What's new in 1.1. */
+    const TOUR = [
+        { label: 'My Trips', video: 'trips', title: 'Your trips,<br>by season.', lead: 'Move through the year with one tap. Trips of one journey stack together, and a swipe goes through them.' },
+        { label: 'Passport', video: 'passport', title: 'A sticker for<br>every country.', lead: 'Your own 3D passport. Every country you visit adds a sticker, so its pages fill in as you travel.' },
+        { label: 'Your cover', video: 'cover', title: 'Make it yours.', lead: 'Pick a colour for the cover, then add your name, a photo and a motto to the first page.' },
+        { label: 'Achievements', video: 'achievements', title: 'Milestones worth<br>collecting.', lead: '24 achievements to unlock along the way, each with its own illustrated postcard.' },
+        { label: 'Globe', video: 'globe', title: 'Your world,<br>in the round.', lead: 'Turn the map into a globe and spin it. Show your cities and the routes between them.' },
+        { label: 'Share', video: 'share', title: 'Your map,<br>ready to share.', lead: 'New backgrounds and cards for your map. Send it as an image or a short video.' },
+        { label: 'Friends', video: 'friend', title: 'Compare maps<br>with a friend.', lead: 'Scan a friend’s code and see your travel match, the places you’ve both been to, and ideas for the next trip.' },
+        { label: 'New trip', video: 'newtrip', title: 'Pick a country<br>and the dates.', lead: 'The note is ready in a second, with a photo of the country, and it lands in its season.' },
+        { label: 'Steps', video: 'route', title: 'City by city.', lead: 'Tokyo, then Kyoto, then Osaka. Each city is a step, in order, with the days you’ll spend there.' },
+        { label: 'Calendar', video: 'days', title: 'The whole trip,<br>by day.', lead: 'Tap through the days and see what’s planned, when, and in which city.' },
     ];
+    /* 1.0 next to 1.1. No `old`: it wasn't there yet. */
+    const COMPARE = [
+        { label: 'My Trips', old: 'trips_list', video: 'trips', title: 'From a list<br>to seasons.', lead: 'In 1.0, every trip sat in one long list. Now a bar on top takes you to its season, and journeys stack.' },
+        { label: 'Map', old: 'map_flat', video: 'globe', title: 'From a map<br>to a globe.', lead: 'The flat map is still there. Now it also turns into a globe, with your cities and routes on it.' },
+        { label: 'Share', old: 'share', video: 'share', title: 'More ways<br>to share.', lead: 'The card is now the whole screen. Swipe through the designs, and send an image or a video.' },
+        { label: 'New trip', old: 'newtrip', video: 'newtrip', title: 'A smoother<br>start.', lead: 'The same few taps, in a cleaner sheet. Your new trip lands right in its season.' },
+        { label: 'Passport', old: null, video: 'passport', title: 'New: your<br>passport.', lead: 'A 3D book with a sticker for every country you visit, and a cover you choose.' },
+        { label: 'Achievements', old: null, video: 'achievements', title: 'New:<br>achievements.', lead: '24 milestones, from your first plan to a trip around the world, each with its own postcard.' },
+    ];
+    let mode = 'new';
+    let CH = TOUR;
 
     const tour = $('#ix-tour');
     const stops = $('#ix-stops');
@@ -35,9 +51,12 @@
     const copy = $('#ix-copy');
     const stage = $('#ix-stage');
     const device = $('#ix-device');
+    const oldDevice = $('#ix-old');
     const bgVideo = $('#ix-bg-video');
-    const videos = $$('.ix-video');
-    let front = 0; // which of the two phone videos is shown
+    /* A phone has two videos: one shown, the other loading what comes next. `front` is the shown one. */
+    const phone = { videos: $$('.ix-video', device), front: 0 };
+    const oldPhone = { videos: $$('.ix-video', oldDevice), front: 0 };
+    const shownVideo = (p) => p.videos[p.front];
     let cur = -1; // -1: the hero
     let playing = false;
     let shown = !embedded;
@@ -47,12 +66,17 @@
     let bgPaused = false;
 
     /* ---- build: a stop for the hero and one per chapter; the rail ---- */
-    for (let i = 0; i <= CH.length; i++) stops.insertAdjacentHTML('beforeend', '<div class="ix-stop"></div>');
-    CH.forEach((c, i) => {
-        railList.insertAdjacentHTML('beforeend', `<li><button type="button" class="ix-rail-btn" data-ch="${i}" aria-current="false"><span class="ix-rail-bar"><i></i></span><span class="ix-rail-name">${c.label}</span></button></li>`);
+    let railBtns = [];
+    function build() {
+        stops.innerHTML = '<div class="ix-stop"></div>'.repeat(CH.length + 1);
+        railList.innerHTML = CH.map((c, i) => `<li><button type="button" class="ix-rail-btn" data-ch="${i}" aria-current="false"><span class="ix-rail-bar"><i></i></span><span class="ix-rail-name">${c.label}</span></button></li>`).join('');
+        railBtns = $$('.ix-rail-btn', railList);
+    }
+    build();
+    railList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.ix-rail-btn');
+        if (btn) goTo(Number(btn.dataset.ch));
     });
-    const railBtns = $$('.ix-rail-btn', railList);
-    railBtns.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.ch))));
 
     const barH = () => { const bar = $('.ix-bar'); return bar ? bar.offsetHeight : 0; };
     const stopH = () => $('.ix-stop', stops).offsetHeight || window.innerHeight;
@@ -79,23 +103,38 @@
     }
 
     /* The next recording loads in the hidden video, then cross-fades in. */
-    function playChapter(i) {
-        const next = videos[1 - front];
-        const prev = videos[front];
-        const src = clip(i);
+    function swapVideo(p, src, following, loop) {
+        const next = p.videos[1 - p.front];
+        const prev = p.videos[p.front];
         prev.pause();
-        if (!(next.getAttribute('src') || '').endsWith(src)) next.src = src;
+        if (next.getAttribute('src') !== src) next.src = src;
         try { next.currentTime = 0; } catch (e) {}
-        next.loop = !playing;
+        next.loop = loop;
         next.classList.add('is-on');
         prev.classList.remove('is-on');
-        front = 1 - front;
+        p.front = 1 - p.front;
         if (shown && !reduceMotion) next.play().catch(() => {});
         // The hidden one loads the following chapter, so scrolling on starts it at once.
-        if (i + 1 < CH.length) setTimeout(() => {
-            if (videos[1 - front] === prev && prev.paused) { prev.src = clip(i + 1); prev.preload = 'auto'; }
+        if (following) setTimeout(() => {
+            if (p.videos[1 - p.front] === prev && prev.paused) { prev.preload = 'auto'; prev.src = following; }
         }, 600);
     }
+
+    function playChapter(i) {
+        const c = CH[i];
+        const after = CH[i + 1];
+        swapVideo(phone, file(NEW, c.video), after && file(NEW, after.video), !playing);
+        if (mode !== 'compare') return;
+        oldDevice.classList.toggle('is-none', !c.old);
+        if (c.old) swapVideo(oldPhone, file(OLD, c.old), after && after.old && file(OLD, after.old), true);
+        else oldPhone.videos.forEach((v) => v.pause());
+    }
+
+    const playShown = () => {
+        shownVideo(phone).play().catch(() => {});
+        if (mode === 'compare' && CH[cur] && CH[cur].old) shownVideo(oldPhone).play().catch(() => {});
+    };
+    const pausePhones = () => [...phone.videos, ...oldPhone.videos].forEach((v) => v.pause());
 
     let shownChapter = -1;
     function enter(i, force) {
@@ -106,24 +145,24 @@
         if (i < 0) {
             // Back on the hero: the phone (sliding away) keeps the first chapter ready.
             if (shownChapter !== 0) { swapCopy(CH[0], true); playChapter(0); shownChapter = 0; }
-            videos.forEach((v) => v.pause());
+            pausePhones();
             setProgress(0, 0);
             return;
         }
         swapCopy(CH[i], shownChapter === i || shownChapter === -1);
         setProgress(i, 0);
         if (shownChapter !== i || force) playChapter(i);
-        else if (shown && !reduceMotion) { const v = videos[front]; try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+        else if (shown && !reduceMotion) { [phone, oldPhone].forEach((p) => { try { shownVideo(p).currentTime = 0; } catch (e) {} }); playShown(); }
         shownChapter = i;
     }
 
-    videos.forEach((v) => {
+    phone.videos.forEach((v) => {
         v.addEventListener('timeupdate', () => {
-            if (v !== videos[front] || cur < 0 || !v.duration) return;
+            if (v !== shownVideo(phone) || cur < 0 || !v.duration) return;
             setProgress(cur, Math.min(1, v.currentTime / v.duration));
         });
         v.addEventListener('ended', () => {
-            if (v !== videos[front] || !playing) return;
+            if (v !== shownVideo(phone) || !playing) return;
             setProgress(cur, 1);
             if (cur < CH.length - 1) setTimeout(() => { if (playing) goTo(cur + 1); }, 500);
             else setPlaying(false);
@@ -143,7 +182,7 @@
         playBtn.setAttribute('aria-pressed', String(on));
         playBtn.setAttribute('aria-label', on ? 'Pause the feature tour' : 'Play the feature tour');
         $('.ix-play-label', playBtn).textContent = on ? 'Pause' : 'Play tour';
-        const v = videos[front];
+        const v = shownVideo(phone);
         v.loop = !on;
         if (!on) return;
         if (cur < 0 || (cur === CH.length - 1 && railBtns[cur].classList.contains('is-done'))) { goTo(0); return; }
@@ -153,6 +192,36 @@
     }
 
     playBtn.addEventListener('click', () => setPlaying(!playing));
+
+    /* ---- the two presentations: 1.1, or 1.0 next to 1.1 ---- */
+    const versionBtns = $$('.ix-version');
+    function setMode(next, jump = true) {
+        if (next !== mode) {
+            if (playing) setPlaying(false);
+            pausePhones();
+            mode = next;
+            CH = mode === 'compare' ? COMPARE : TOUR;
+            root.classList.toggle('is-compare', mode === 'compare');
+            oldDevice.setAttribute('aria-hidden', String(mode !== 'compare'));
+            versionBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+            if (!embedded) history.replaceState(null, '', mode === 'compare' ? '#compare' : location.pathname + location.search);
+            build();
+            fit();
+            buildRoute(); // hidden while comparing
+            cur = -1;
+            // The words fade over to the new ones (no swap on the very first chapter otherwise).
+            shownChapter = -2;
+        }
+        if (jump) {
+            target = 0;
+            clearTimeout(targetT);
+            targetT = setTimeout(() => { target = null; }, 300);
+            window.scrollTo({ top: tourTop() + stopH(), behavior: 'instant' });
+            root.style.setProperty('--t', '1');
+        }
+        enter(0, true);
+    }
+    versionBtns.forEach((b) => b.addEventListener('click', () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); }));
 
     /* ---- scroll: the hero → tour transition, and the chapter in view ---- */
     function onScroll() {
@@ -179,10 +248,13 @@
     /* ---- phone size: smaller, leaving room for the App Store button under it ---- */
     function fit() {
         const narrow = window.innerWidth <= 760;
-        const h = stage.clientHeight - (narrow ? 70 : 110);
-        const maxW = narrow ? stage.clientWidth : window.innerWidth * 0.3;
-        const s = Math.max(0.3, Math.min(h / 700, maxW / 330, 0.86));
-        device.style.setProperty('--s', s.toFixed(4));
+        const two = mode === 'compare';
+        const pad = parseFloat(getComputedStyle(stage).paddingTop) || 0;
+        // Under the phones: the App Store button, and the version names while comparing.
+        const h = stage.clientHeight - pad - (narrow ? 70 : 110) - (two ? 42 : 0);
+        const maxW = narrow ? (stage.clientWidth - (two ? 20 : 0)) / (two ? 2 : 1) : window.innerWidth * (two ? 0.19 : 0.3);
+        const s = Math.max(two ? 0.24 : 0.3, Math.min(h / 700, maxW / 330, 0.86));
+        $('#ix-phones').style.setProperty('--s', s.toFixed(4));
     }
     window.addEventListener('resize', () => { fit(); onScroll(); });
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stage);
@@ -301,12 +373,12 @@
         if (!on) {
             if (playing) setPlaying(false);
             bgVideo.pause();
-            videos.forEach((v) => v.pause());
+            pausePhones();
             return;
         }
         if (reduceMotion) return;
         if (!bgPaused) bgVideo.play().catch(() => {});
-        if (cur >= 0) videos[front].play().catch(() => {});
+        if (cur >= 0) playShown();
     }
 
     /* ---- page chrome ---- */
@@ -338,6 +410,7 @@
         if (msg.type === 'support') showSupport();
         if (msg.type === 'route') {
             if (msg.hash === '#support' || msg.hash === '#privacy') { showSection(msg.hash.slice(1), false); return; }
+            if (msg.hash === '#compare') { setMode('compare'); return; }
             window.scrollTo(0, 0);
             onScroll();
         }
@@ -348,6 +421,7 @@
     enter(-1, true);
     onScroll();
     if (!embedded && (location.hash === '#support' || location.hash === '#privacy')) setTimeout(() => showSection(location.hash.slice(1), false), 60);
+    if (!embedded && location.hash === '#compare') setTimeout(() => setMode('compare'), 60);
     if (!shown || reduceMotion) bgVideo.pause();
     if (embedded) tell({ type: 'ready' });
 })();

@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
     <link rel="stylesheet" href="style/main.css?v=79">
-    <link rel="stylesheet" href="style/intent.css?v=9">
+    <link rel="stylesheet" href="style/intent.css?v=10">
     <script>
         (function () {
             /* Opened directly: show it on the home page, full size. Inside the home page it is an iframe. `?page` keeps the plain page. */
@@ -53,19 +53,40 @@
                     <p class="ix-hero-lead">Every trip becomes a travel note: cities, days, tickets and photos in one place. And when you’re back, your map fills in.</p>
                 </div>
 
+                <!-- Two presentations in this one view: what's new in 1.1, and 1.0 next to 1.1. -->
+                <div class="ix-versions" id="ix-versions" role="group" aria-label="Version">
+                    <button type="button" class="ix-version" data-mode="new" aria-pressed="true">1.1</button>
+                    <button type="button" class="ix-version" data-mode="compare" aria-pressed="false">Compare to older version</button>
+                </div>
+
                 <div class="ix-copy" id="ix-copy" aria-live="polite">
                     <h2 class="ix-title" id="ix-title"></h2>
                     <p class="ix-lead" id="ix-lead"></p>
                 </div>
 
                 <div class="ix-stage" id="ix-stage">
-                    <div class="ix-device" id="ix-device">
-                        <div class="ix-phone">
-                            <div class="ix-screen" id="ix-screen">
-                                <video class="ix-video is-on" muted playsinline preload="auto"></video>
-                                <video class="ix-video" muted playsinline preload="auto"></video>
+                    <div class="ix-phones" id="ix-phones">
+                        <!-- 1.0: only in the comparison. -->
+                        <div class="ix-device ix-device--old" id="ix-old" aria-hidden="true">
+                            <div class="ix-phone">
+                                <div class="ix-screen">
+                                    <video class="ix-video is-on" muted playsinline preload="none"></video>
+                                    <video class="ix-video" muted playsinline preload="none"></video>
+                                    <p class="ix-none"><strong>Not in 1.0</strong><span>New in Intent 1.1</span></p>
+                                </div>
+                                <span class="ix-island" aria-hidden="true"></span>
                             </div>
-                            <span class="ix-island" aria-hidden="true"></span>
+                            <span class="ix-device-tag">1.0</span>
+                        </div>
+                        <div class="ix-device" id="ix-device">
+                            <div class="ix-phone">
+                                <div class="ix-screen" id="ix-screen">
+                                    <video class="ix-video is-on" muted playsinline preload="auto"></video>
+                                    <video class="ix-video" muted playsinline preload="auto"></video>
+                                </div>
+                                <span class="ix-island" aria-hidden="true"></span>
+                            </div>
+                            <span class="ix-device-tag">1.1</span>
                         </div>
                     </div>
                     <a class="store-btn store-btn--glass ix-stage-store" href="https://apps.apple.com/pl/app/intent-travel-planner/id6826321131" target="_blank" rel="noopener">
@@ -85,6 +106,23 @@
             </div>
             <!-- One scroll stop for the hero and one per chapter (filled by js/intent-page.js). -->
             <div class="ix-stops" id="ix-stops" aria-hidden="true"></div>
+        </section>
+
+        <!-- ===== Only in the comparison: the whole list, 1.0 next to 1.1 ===== -->
+        <section class="ix-changes ix-block" id="changes" aria-labelledby="ix-changes-h">
+            <p class="ix-kicker rv">1.0 and 1.1</p>
+            <h2 class="ix-statement rv" id="ix-changes-h">What changed. <span>The same calm travel note, with more to come back to.</span></h2>
+            <div class="ix-table rv" role="table" aria-label="Intent 1.0 compared with 1.1">
+                <div class="ix-row ix-row--head" role="row"><span role="columnheader"></span><span role="columnheader">1.0</span><span role="columnheader">1.1</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">My Trips</strong><span role="cell">One long list</span><span role="cell">Seasons in a bar on top, and trips of one journey in a stack</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Map</strong><span role="cell">A flat map</span><span role="cell">A flat map or a globe you can spin, with your cities and routes</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Passport</strong><span role="cell"><i aria-label="Not available">—</i></span><span role="cell">A 3D passport with a sticker for every country you visit</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Achievements</strong><span role="cell"><i aria-label="Not available">—</i></span><span role="cell">24 milestones, each with its own postcard</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Sharing your map</strong><span role="cell">An image</span><span role="cell">New designs, as an image or a short video</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Comparing maps</strong><span role="cell">A flat map and a list of countries</span><span role="cell">A globe, your travel match and ideas from your friend’s trips</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">Trip dates</strong><span role="cell">Could move by a day in another time zone</span><span role="cell">The same in every time zone</span></div>
+                <div class="ix-row" role="row"><strong role="rowheader">iCloud backup</strong><span role="cell">One copy for all your iPhones</span><span role="cell">Safer when you use more than one iPhone</span></div>
+            </div>
         </section>
 
         <!-- ===== A short presentation ===== -->
@@ -139,7 +177,7 @@
                 <article class="ix-tile rv">
                     <span class="ix-tile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span>
                     <h3>Private by design</h3>
-                    <p>No account, no sign-up, no tracking. Your trips stay on your iPhone.</p>
+                    <p>No account, no sign-up, no tracking. Your trips stay on your iPhone, and in your own iCloud if you choose.</p>
                 </article>
             </div>
         </section>
@@ -162,8 +200,9 @@
                 <details class="rv"><summary>How do I plan a trip?</summary><p>On My Trips, tap + and choose the country and dates. Open the trip and tap Add Step to add the cities you’ll visit. In a city, tap Add for places and notes: give them a day and a time, or leave them in Not planned yet for later.</p></details>
                 <details class="rv"><summary>How do I add tickets and bookings?</summary><p>Open the trip’s Documents tab and tap Add File, or add files to a city, a place or the journey between cities. Flight tickets show as boarding-pass cards with the route and flight number, and everything opens in the app, even offline.</p></details>
                 <details class="rv"><summary>How do I add countries I visited before?</summary><p>Open the Map, tap the country and choose Mark Visited. For small countries that are hard to tap, use the search button next to the tab bar.</p></details>
-                <details class="rv"><summary>Where is my data stored?</summary><p>Your trips are stored only on your iPhone. Intent has no account and no server. To move a trip, share it and open it on the other device.</p></details>
-                <details class="rv"><summary>How do I share a trip?</summary><p>Open the trip and tap the share button. Your friend opens the file in Intent and gets their own copy, with its cities, places, notes and files.</p></details>
+                <details class="rv"><summary>Where is my data stored?</summary><p>Your trips are stored on your iPhone, and Intent has no account and no server of its own. Two things use your own iCloud, and only if you choose them: iCloud Backup, and trips you share with friends. We can’t see either of them.</p></details>
+                <details class="rv"><summary>How do I share a trip?</summary><p>Open the trip and tap the person button at the top, then invite a friend with a link or from your contacts: you all see the same cities, places, notes and files, and changes show up on every iPhone. Everyone needs to be signed in to iCloud. To give someone their own separate copy instead, tap … and choose Send a Copy.</p></details>
+                <details class="rv"><summary>I deleted the app. Can I restore my trips?</summary><p>Yes, if iCloud Backup was on. Install Intent again, open Settings in the app and tap Restore from iCloud: your trips, files, marked countries and albums come back. Without it, only a backup of your whole iPhone can bring them back.</p></details>
                 <details class="rv"><summary>Where do the country photos come from?</summary><p>They come with the app, so they show without an internet connection. You can use your own photo instead with Change Cover Photo in the trip’s … menu.</p></details>
             </div>
         </section>
@@ -171,38 +210,49 @@
         <section class="ix-privacy ix-block" id="privacy" aria-labelledby="ix-privacy-h">
             <p class="ix-kicker rv">Privacy</p>
             <h2 class="ix-statement rv" id="ix-privacy-h">Private by design.</h2>
-            <p class="ix-support-lead rv">Your trips stay on your iPhone. We never see them.</p>
+            <p class="ix-support-lead rv">Your trips stay on your iPhone, and in your own iCloud if you choose. We never see them.</p>
             <div class="ix-policy rv">
                 <dl class="ix-policy-meta">
-                    <div><dt>Effective date</dt><dd>October 22, 2026</dd></div>
+                    <div><dt>Effective date</dt><dd>December 22, 2026</dd></div>
                     <div><dt>Developer</dt><dd>Mikhail Ramaniuk, Poland</dd></div>
-                    <div><dt>App</dt><dd>Intent for iPhone</dd></div>
+                    <div><dt>App</dt><dd>Intent for iPhone, all versions</dd></div>
                 </dl>
                 <div class="ix-policy-body">
+                    <p>This policy covers every version of Intent on the App Store: 1.0, 1.0.1 and 1.1. Where a feature is only in one of them, the text says so.</p>
                     <section>
                         <h3>1. Information We Collect</h3>
-                        <p>Intent is a trip planner. You create trips, add cities, places, notes and files, and mark the countries you have visited. The developer does not collect any of it. There is no account, no sign-up and no server of ours that your data is sent to.</p>
+                        <p>Intent is a trip planner. You create trips, add cities, places, notes and files, and mark the countries you have visited. The developer does not collect any of it. There is no account, no sign-up and no server of ours that your data is sent to. If you turn on iCloud Backup or share a trip, that data is kept in iCloud, which Apple runs, and we have no access to it.</p>
                     </section>
                     <section>
                         <h3>2. Where Your Data Is Stored</h3>
-                        <p>Everything you enter, the files and photos you add and the photos in your country albums are stored only on your device, in the app’s private storage. Settings such as the app language and the name on your shared map are stored on your device as well.</p>
-                        <p>Your Intent data may be included in your own iCloud or computer backup of the device. Those backups are controlled by Apple, not by the developer.</p>
+                        <p>Everything you enter, the files and photos you add and the photos in your country albums are stored on your device, in the app’s private storage. Settings such as the app language and the name on your shared map are stored on your device as well.</p>
+                        <p><strong>Your passport (from version 1.1).</strong> The name, the line about you, the photo and the cover you choose for your passport are kept only on your device. They are not part of iCloud Backup or of shared trips.</p>
+                        <p><strong>iCloud Backup.</strong> If you turn on iCloud Backup in Intent’s Settings, a copy of your trips with their files, your marked countries and your country albums is kept in your own iCloud, so you can restore it later. It is off until you turn it on.</p>
+                        <p><strong>Shared trips.</strong> If you share a trip with friends, that trip is kept in iCloud so that everyone in it sees the same version. See section 5.</p>
+                        <p>Your Intent data may also be included in your own iCloud or computer backup of the device. Those backups are controlled by Apple, not by the developer.</p>
                     </section>
                     <section>
                         <h3>3. Internet Services Intent Uses</h3>
-                        <p>Intent works without the internet, except for one feature that asks another service for public information. The request does not contain your trips, notes, files or anything that identifies you.</p>
+                        <p>Intent works without the internet. The pictures of countries come with the app and are not downloaded. Only two features use the internet, and both use Apple’s services.</p>
                         <ul class="ix-policy-list">
-                            <li><strong>Country photos.</strong> The pictures of countries come with the app. Nothing is downloaded to show them, and no request is sent.</li>
-                            <li><strong>City search.</strong> When you search for a city to add to a trip, the text you type is sent to Apple Maps to find matching cities. Intent does not use your location. See <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s Privacy Policy</a>.</li>
+                            <li><strong>City search.</strong> When you search for a city to add to a trip, the text you type is sent to Apple Maps to find matching cities. The search does not contain your trips, notes or files, and Intent does not use your location. See <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s Privacy Policy</a>.</li>
+                            <li><strong>iCloud.</strong> Used only for iCloud Backup and for trips shared with friends, and only when you use them. Your data is sent to Apple’s iCloud under your own Apple Account.</li>
                         </ul>
                     </section>
                     <section>
                         <h3>4. Camera, Photos and Files</h3>
-                        <p>Intent uses the camera only to scan a friend’s map code, and only while the scanner is open. Nothing is recorded or saved. Photos and files are added only when you pick them, and copies are kept in the app. Reading the route from a flight ticket happens on your device.</p>
+                        <p>Intent uses the camera only to scan a friend’s map code, and only while the scanner is open. Nothing is recorded or saved. Photos and files are added only when you pick them, and copies are kept in the app. Reading the route from a flight ticket happens on your device. If you save a card, an image or a video from Intent, it is added to your photo library; Intent does not look at the other photos there.</p>
                     </section>
                     <section>
                         <h3>5. Sharing</h3>
-                        <p>Intent shares only when you ask it to. A shared trip contains that trip with its cities, places, notes and files. A shared map or map code contains the name you chose, the countries you have visited and the number of cities. You choose who receives them through the iOS share sheet. Trips and maps you receive are saved only on your device.</p>
+                        <p>Intent shares only when you ask it to. There are four ways:</p>
+                        <ul class="ix-policy-list">
+                            <li><strong>Share with Friends.</strong> The trip, with its cities, places, notes, files and cover photo, is kept in the iCloud of the person who shared it. Only the people invited can open it, and they can change it too. People in a trip can see each other’s name, or the email address or phone number used to invite them. If you invite someone from your contacts, you pick one person, and only their email address or phone number is sent to Apple to find their iCloud account. Intent does not read the rest of your contacts.</li>
+                            <li><strong>Send a Copy.</strong> A file with the trip and its cities, places, notes and files. You choose who receives it in the iOS share sheet, and their copy is separate from yours.</li>
+                            <li><strong>Compare Maps.</strong> A map code or link contains the name you chose, the countries you have visited and the number of cities, and nothing else.</li>
+                            <li><strong>Images and videos.</strong> Cards of your map or a trip, made on your device. They show what you see on the screen before you send or save them.</li>
+                        </ul>
+                        <p>The person who shared a trip can remove someone or stop sharing at any time. Friends then lose access to the trip in Intent, but may have kept their own copies of what they saw.</p>
                     </section>
                     <section>
                         <h3>6. Sharing, Selling, and Tracking</h3>
@@ -210,7 +260,8 @@
                     </section>
                     <section>
                         <h3>7. Data Retention and Deletion</h3>
-                        <p>Your data stays on your device until you remove it. You can delete any trip, city, place, note, file or album photo in the app. Deleting a trip also deletes its files. Deleting the app permanently deletes all of its data.</p>
+                        <p>Your data stays on your device, and in your iCloud if you use it there, until you remove it. You can delete any trip, city, place, note, file or album photo in the app. Deleting a trip also deletes its files. Deleting the app deletes its data from your device.</p>
+                        <p>Data in iCloud is separate. Turning off iCloud Backup, or deleting the app, keeps the last backup in your iCloud. You can delete it in the iPhone’s Settings, in the iCloud storage list. Choose Stop Sharing to remove a trip you shared from iCloud; it stays on your iPhone.</p>
                     </section>
                     <section>
                         <h3>8. Children’s Privacy</h3>
@@ -218,7 +269,7 @@
                     </section>
                     <section>
                         <h3>9. Your Rights (GDPR &amp; CCPA)</h3>
-                        <p>Data protection laws such as the GDPR and CCPA give you the right to access, correct, and delete personal data held about you. Because Intent collects no personal data, we hold nothing about you, so there is nothing to access or delete on our side. All of your data is under your control on your device.</p>
+                        <p>Data protection laws such as the GDPR and CCPA give you the right to access, correct, and delete personal data held about you. Because Intent collects no personal data, we hold nothing about you, so there is nothing to access or delete on our side. All of your data is under your control, on your device and in your own iCloud.</p>
                     </section>
                     <section>
                         <h3>10. Changes to This Policy</h3>
@@ -245,7 +296,7 @@
         </section>
     </main>
 
-        <script src="js/intent-page.js?v=7"></script>
+        <script src="js/intent-page.js?v=9"></script>
 </body>
 
 </html>
