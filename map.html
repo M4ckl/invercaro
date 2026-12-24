@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="is-loaded">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare travel maps in Intent</title>
+    <meta name="description" content="A friend sent you their travel map. Open it in Intent and see where you've both been.">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <!-- Only this website's own files may run or load here, and nothing can be sent away. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+
+    <!-- What messengers show under the link. -->
+    <meta property="og:title" content="Compare travel maps">
+    <meta property="og:description" content="See where you've both been, in Intent for iPhone.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://m4ckl.github.io/invercaro/style/videos/intent/intent_hero_poster.jpg">
+
+    <link rel="icon" type="image/svg+xml" href="style/icons/icon_intent.svg">
+    <link rel="apple-touch-icon" href="style/icons/icon_invercaro_app.png">
+
+    <link rel="stylesheet" href="style/main.css?v=79">
+    <link rel="stylesheet" href="style/map.css?v=1">
+    <script src="js/map-page.js?v=1"></script>
+</head>
+
+<body>
+    <main class="mp">
+        <img src="style/icons/icon_intent.svg" alt="" class="mp-icon" id="mp-icon">
+        <h1 class="mp-title" id="mp-title">Compare travel maps</h1>
+        <p class="mp-text" id="mp-text">Open this page from the link your friend sent you.</p>
+
+        <a class="mp-btn" id="mp-open" hidden>Open in Intent</a>
+        <a class="mp-btn mp-btn--second" href="https://apps.apple.com/app/id6826321131" rel="noopener">Get Intent on the App Store</a>
+
+        <p class="mp-note" id="mp-note" hidden>No Intent yet? Get it first, then come back to this page and tap Open in&nbsp;Intent.</p>
+        <p class="mp-note">The map stays in the link. This website doesn't receive or save&nbsp;it.</p>
+    </main>
+</body>
+
+</html>
